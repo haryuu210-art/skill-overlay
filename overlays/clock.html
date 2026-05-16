@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Clock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="themes/theme.css">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html, body {
+      width:1920px; height:1080px; overflow:hidden;
+      background:transparent !important;
+    }
+
+    /* ── ビネット・スキャンライン ── */
+    .vignette {
+      position:fixed; inset:0; pointer-events:none; z-index:2;
+      background:radial-gradient(ellipse 90% 80% at 50% 50%,
+        transparent 50%, rgba(0,0,0,.15) 72%, rgba(0,0,0,.45) 100%);
+    }
+    .scanlines {
+      position:fixed; inset:0; pointer-events:none; z-index:1;
+      background:repeating-linear-gradient(
+        0deg, transparent, transparent 3px,
+        rgba(0,0,0,.025) 3px, rgba(0,0,0,.025) 4px);
+      animation:scanScroll 12s linear infinite;
+    }
+    @keyframes scanScroll{ from{background-position:0 0;} to{background-position:0 200px;} }
+
+    /* ── 時計ウィジェット（中央） ── */
+    .clock-wrap {
+      position:absolute;
+      top:50%; left:50%;
+      transform:translate(-50%, -50%);
+      width:600px;
+      z-index:10;
+    }
+
+    /* 外装ボックス */
+    .clock-outer {
+      position:relative;
+      background:rgba(4,2,8,.90);
+      border:1px solid rgba(201,162,39,.42);
+      padding:32px 48px 26px;
+      display:flex; flex-direction:column;
+      align-items:center; gap:12px;
+    }
+
+    /* 上下グラデライン */
+    .clock-outer::before {
+      content:''; position:absolute;
+      top:-1px; left:12%; right:12%; height:1px;
+      background:linear-gradient(90deg,
+        transparent, rgba(201,162,39,.85), rgba(240,208,96,1), rgba(201,162,39,.85), transparent);
+    }
+    .clock-outer::after {
+      content:''; position:absolute;
+      bottom:-1px; left:12%; right:12%; height:1px;
+      background:linear-gradient(90deg,
+        transparent, rgba(201,162,39,.85), rgba(240,208,96,1), rgba(201,162,39,.85), transparent);
+    }
+
+    /* 左右縦アクセント */
+    .side-accent {
+      position:absolute; top:16%; bottom:16%; width:2px;
+    }
+    .side-accent.l { left:-1px;
+      background:linear-gradient(180deg, transparent, rgba(122,0,16,.85), transparent); }
+    .side-accent.r { right:-1px;
+      background:linear-gradient(180deg, transparent, rgba(201,162,39,.65), transparent); }
+
+    /* 四隅コーナー */
+    .corner { position:absolute; width:28px; height:28px; }
+    .corner svg { width:100%; height:100%; }
+    .c-tl { top:-1px;    left:-1px; }
+    .c-tr { top:-1px;    right:-1px;  transform:scaleX(-1); }
+    .c-bl { bottom:-1px; left:-1px;   transform:scaleY(-1); }
+    .c-br { bottom:-1px; right:-1px;  transform:scale(-1); }
+
+    /* 内側オーラ */
+    .inner-glow {
+      position:absolute; inset:0; pointer-events:none;
+      background:radial-gradient(ellipse at 50% 50%,
+        rgba(190,45,80,.10) 0%, transparent 65%);
+      animation:innerBreath 6s cubic-bezier(.45,.05,.55,.95) infinite;
+    }
+    @keyframes innerBreath{ 0%,100%{opacity:.55;} 50%{opacity:1;} }
+
+    /* 動くスキャンライン（ウィジェット内） */
+    .widget-scan {
+      position:absolute; inset:0; pointer-events:none;
+      background:repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(0,0,0,.055) 2px, rgba(0,0,0,.055) 3px);
+      animation:scanScroll 8s linear infinite;
+      border-radius:inherit;
+    }
+
+    /* ラベル */
+    .clock-label {
+      font-family:var(--font-gothic);
+      font-size:10px; letter-spacing:9px;
+      color:rgba(138,106,90,.62); text-transform:uppercase;
+      z-index:1;
+    }
+
+    /* 区切り飾り */
+    .ornament { display:flex; align-items:center; gap:12px; width:100%; z-index:1; }
+    .o-line { flex:1; height:1px; }
+    .o-line.l { background:linear-gradient(90deg,transparent,rgba(201,162,39,.48)); }
+    .o-line.r { background:linear-gradient(90deg,rgba(201,162,39,.48),transparent); }
+    .o-dia   { width:6px; height:6px; background:var(--gold);         transform:rotate(45deg); flex-shrink:0; }
+    .o-dia.s { width:3px; height:3px; background:var(--crimson-glow); transform:rotate(45deg); flex-shrink:0; }
+
+    /* 時刻行（時分 + 秒） */
+    .time-row {
+      display:flex; align-items:flex-end; justify-content:center;
+      gap:2px; z-index:1;
+    }
+
+    /* 時分（Orbitron） */
+    .hhmm {
+      font-family:'Orbitron', sans-serif;
+      font-weight:900; font-size:82px;
+      letter-spacing:1px; line-height:1;
+      color:#fff;
+      text-shadow:
+        0 0  8px rgba(220,160,80,.58),
+        0 0 28px rgba(200,80,50,.32),
+        0 0 60px rgba(160,30,30,.15);
+      font-variant-numeric:tabular-nums;
+    }
+
+    /* 点滅コロン */
+    .colon {
+      display:inline-block; width:.32em; text-align:center;
+      color:rgba(240,208,96,.88);
+      text-shadow:0 0 8px rgba(240,208,96,.75), 0 0 22px rgba(240,208,96,.32);
+      animation:colonBlink 1s step-end infinite;
+    }
+    @keyframes colonBlink{ 0%,100%{opacity:1;} 50%{opacity:.04;} }
+
+    /* 秒 */
+    .seconds {
+      font-family:'Orbitron', sans-serif;
+      font-weight:700; font-size:40px;
+      color:rgba(201,162,39,.80);
+      text-shadow:0 0 8px rgba(201,162,39,.48), 0 0 22px rgba(201,162,39,.18);
+      align-self:flex-end; margin-bottom:10px;
+      font-variant-numeric:tabular-nums;
+    }
+
+    /* 日付 */
+    .date-row {
+      font-family:'Orbitron', sans-serif;
+      font-weight:700; font-size:14px;
+      letter-spacing:4px;
+      color:rgba(201,162,39,.62);
+      font-variant-numeric:tabular-nums;
+      z-index:1;
+    }
+
+    /* 花びら */
+    #petalCanvas { position:fixed; inset:0; pointer-events:none; z-index:5; }
+  </style>
+</head>
+<body>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+  <canvas id="petalCanvas" width="1920" height="1080"></canvas>
+
+  <div class="clock-wrap">
+    <div class="clock-outer">
+      <div class="inner-glow"></div>
+      <div class="widget-scan"></div>
+
+      <!-- 四隅コーナー -->
+      <div class="corner c-tl"><svg viewBox="0 0 28 28" fill="none">
+        <path d="M1 18 L1 1 L18 1" stroke="#c9a227" stroke-width="1.5"/>
+        <path d="M1 1 L7 7"        stroke="#7a0010"  stroke-width="1"/>
+        <rect x="0" y="0" width="2.8" height="2.8" fill="#c9a227"/>
+        <circle cx="18" cy="1" r="2"   fill="#7a0010"/>
+        <circle cx="1"  cy="18" r="2"  fill="#7a0010"/>
+        <path d="M9 1 L1 9" stroke="rgba(201,162,39,.28)" stroke-width=".7"/>
+      </svg></div>
+      <div class="corner c-tr"><svg viewBox="0 0 28 28" fill="none">
+        <path d="M1 18 L1 1 L18 1" stroke="#c9a227" stroke-width="1.5"/>
+        <path d="M1 1 L7 7"        stroke="#7a0010"  stroke-width="1"/>
+        <rect x="0" y="0" width="2.8" height="2.8" fill="#c9a227"/>
+        <circle cx="18" cy="1" r="2"   fill="#7a0010"/>
+        <circle cx="1"  cy="18" r="2"  fill="#7a0010"/>
+        <path d="M9 1 L1 9" stroke="rgba(201,162,39,.28)" stroke-width=".7"/>
+      </svg></div>
+      <div class="corner c-bl"><svg viewBox="0 0 28 28" fill="none">
+        <path d="M1 18 L1 1 L18 1" stroke="#c9a227" stroke-width="1.5"/>
+        <path d="M1 1 L7 7"        stroke="#7a0010"  stroke-width="1"/>
+        <rect x="0" y="0" width="2.8" height="2.8" fill="#c9a227"/>
+        <circle cx="18" cy="1" r="2"   fill="#7a0010"/>
+        <circle cx="1"  cy="18" r="2"  fill="#7a0010"/>
+      </svg></div>
+      <div class="corner c-br"><svg viewBox="0 0 28 28" fill="none">
+        <path d="M1 18 L1 1 L18 1" stroke="#c9a227" stroke-width="1.5"/>
+        <path d="M1 1 L7 7"        stroke="#7a0010"  stroke-width="1"/>
+        <rect x="0" y="0" width="2.8" height="2.8" fill="#c9a227"/>
+        <circle cx="18" cy="1" r="2"   fill="#7a0010"/>
+        <circle cx="1"  cy="18" r="2"  fill="#7a0010"/>
+      </svg></div>
+
+      <div class="side-accent l"></div>
+      <div class="side-accent r"></div>
+
+      <div class="clock-label">現在時刻　／　Current Time</div>
+
+      <div class="ornament">
+        <div class="o-line l"></div>
+        <div class="o-dia s"></div><div class="o-dia"></div><div class="o-dia s"></div>
+        <div class="o-line r"></div>
+      </div>
+
+      <div class="time-row">
+        <div class="hhmm" id="hhmm">00<span class="colon">:</span>00</div>
+        <div class="seconds" id="sec">00</div>
+      </div>
+
+      <div class="ornament">
+        <div class="o-line l"></div>
+        <div class="o-dia s"></div><div class="o-dia"></div><div class="o-dia s"></div>
+        <div class="o-line r"></div>
+      </div>
+
+      <div class="date-row" id="dateRow">----  /  --  /  --  　---</div>
+    </div>
+  </div>
+
+  <script>
+  const DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  function tick(){
+    const n  = new Date();
+    const h  = String(n.getHours()).padStart(2,'0');
+    const m  = String(n.getMinutes()).padStart(2,'0');
+    const s  = String(n.getSeconds()).padStart(2,'0');
+    document.getElementById('hhmm').innerHTML =
+      h + '<span class="colon">:</span>' + m;
+    document.getElementById('sec').textContent = s;
+    const y  = n.getFullYear();
+    const mo = String(n.getMonth()+1).padStart(2,'0');
+    const d  = String(n.getDate()).padStart(2,'0');
+    document.getElementById('dateRow').textContent =
+      y + '  /  ' + mo + '  /  ' + d + '　' + DAYS[n.getDay()];
+  }
+  tick(); setInterval(tick,1000);
+
+  /* 花びら（控えめ） */
+  (function(){
+    const canvas=document.getElementById('petalCanvas');
+    const ctx=canvas.getContext('2d');
+    const W=1920,H=1080;
+    let windBase=.38,windGust=0,windTarget=0,gustTimer=0;
+    function rr(a,b){return a+Math.random()*(b-a);}
+    function newPetal(init){return{x:init?rr(-60,W+60):rr(-40,-5),y:init?rr(-100,H):rr(-60,-5),vx:rr(-.12,.12),vy:rr(.20,.80),size:rr(4,12),rot:rr(0,Math.PI*2),rotV:rr(-.018,.018),swing:rr(0,Math.PI*2),swingS:rr(.007,.018),alpha:rr(.16,.46)};}
+    const petals=Array.from({length:22},()=>newPetal(true));
+    function drawPetal(cx,cy,size,angle,alpha){
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.globalAlpha=alpha;
+      const s=size;
+      ctx.beginPath();ctx.moveTo(0,-s*.50);ctx.bezierCurveTo(s*.62,-s*.50,s*.72,s*.32,0,s*.52);ctx.bezierCurveTo(-s*.72,s*.32,-s*.62,-s*.50,0,-s*.50);ctx.closePath();
+      const g=ctx.createRadialGradient(0,-s*.08,0,0,0,s*.62);
+      g.addColorStop(0,'rgba(255,212,222,.95)');g.addColorStop(.45,'rgba(248,175,195,.80)');g.addColorStop(.85,'rgba(225,125,155,.38)');g.addColorStop(1,'rgba(200,90,130,.05)');
+      ctx.fillStyle=g;ctx.fill();
+      ctx.beginPath();ctx.moveTo(0,-s*.36);ctx.quadraticCurveTo(s*.07,s*.05,0,s*.40);
+      ctx.strokeStyle='rgba(235,160,175,.18)';ctx.lineWidth=.5;ctx.stroke();
+      ctx.restore();
+    }
+    function animTick(){
+      gustTimer--;
+      if(gustTimer<=0){windTarget=(Math.random()-.28)*1.5;gustTimer=rr(140,380);}
+      windGust+=(windTarget-windGust)*.017;
+      const tw=windBase+windGust;
+      ctx.clearRect(0,0,W,H);
+      petals.forEach(p=>{
+        p.swing+=p.swingS;
+        const alt=Math.max(0,1-p.y/H);
+        p.x+=p.vx+Math.sin(p.swing)*.70+tw*(.45+alt*.80);
+        p.y+=p.vy; p.rot+=p.rotV;
+        if(p.y>H+30||p.x>W+55)Object.assign(p,newPetal(false));
+        if(p.x<-55)p.x=W+25;
+        const a=p.alpha*Math.min(1,p.y/75)*Math.min(1,(H-p.y)/110);
+        if(a>.01)drawPetal(p.x,p.y,p.size,p.rot,a);
+      });
+      requestAnimationFrame(animTick);
+    }
+    animTick();
+  })();
+  </script>
+</body>
+</html>

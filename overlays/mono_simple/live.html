@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live – mono_simple</title>
+  <link rel="stylesheet" href="../themes/mono_simple.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --main:   #e0e0e0;
+      --accent: #ffffff;
+      --line-w: 1px;
+    }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: transparent !important;
+      color: var(--main);
+      font-family: 'Cormorant Garamond', 'Noto Sans JP', serif;
+    }
+
+    /* ── ビネット（四隅、極薄） ── */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse at center,
+        transparent 60%,
+        rgba(0,0,0,.35) 100%
+      );
+      pointer-events: none;
+    }
+
+    /* ── 左上：LIVEバッジ ── */
+    .live-badge {
+      position: absolute;
+      top: 40px;
+      left: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      border: var(--line-w) solid rgba(255,255,255,.7);
+      background: rgba(0,0,0,.55);
+      opacity: 0;
+      animation: fadeIn 1s ease forwards;
+      animation-delay: .3s;
+    }
+
+    /* ── 点滅ドット ── */
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: blink 1.8s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: .15; }
+    }
+
+    .live-label {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: .45em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    /* ── 経過時間 ── */
+    .elapsed {
+      position: absolute;
+      top: 42px;
+      left: 190px;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: .2em;
+      color: var(--main);
+      opacity: .5;
+      animation: fadeIn 1s ease forwards;
+      animation-delay: .5s;
+      opacity: 0;
+    }
+
+    /* ── 下部エリア ── */
+    .bottom-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      padding: 0 48px 36px;
+      opacity: 0;
+      animation: fadeIn 1s ease forwards;
+      animation-delay: .6s;
+    }
+
+    /* ── 細い白ライン1本 ── */
+    .bottom-line {
+      width: 100%;
+      height: var(--line-w);
+      background: var(--accent);
+      opacity: .35;
+      margin-bottom: 14px;
+    }
+
+    .bottom-inner {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    /* ── ゲームタイトル ── */  /* ← ここを変えてください */
+    .game-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: .18em;
+      color: var(--main);
+      opacity: .85;
+    }
+
+    /* ── 時刻 ── */
+    .clock {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: .2em;
+      color: var(--main);
+      opacity: .5;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live-badge, .elapsed, .bottom-bar { animation: none; opacity: 1; }
+      .live-dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ビネット -->
+  <div class="vignette"></div>
+
+  <!-- LIVEバッジ + 経過時間 -->
+  <div class="live-badge">
+    <span class="live-dot"></span>
+    <span class="live-label">Live</span>
+  </div>
+  <span class="elapsed" id="elapsed">00:00:00</span>
+
+  <!-- 下部バー -->
+  <div class="bottom-bar">
+    <div class="bottom-line"></div>
+    <div class="bottom-inner">
+      <!-- ← ここを変えてください：ゲームタイトル -->
+      <span class="game-title">Game Title</span>
+      <span class="clock" id="clock">00:00</span>
+    </div>
+  </div>
+
+  <script>
+    // ── カウントアップタイマー ──
+    const startTime = Date.now();
+    const elapsedEl = document.getElementById('elapsed');
+
+    function updateElapsed() {
+      const diff = Date.now() - startTime;
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      elapsedEl.textContent =
+        String(h).padStart(2,'0') + ':' +
+        String(m).padStart(2,'0') + ':' +
+        String(s).padStart(2,'0');
+    }
+
+    // ── 時刻表示 ──
+    const clockEl = document.getElementById('clock');
+
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2,'0');
+      const m = String(now.getMinutes()).padStart(2,'0');
+      clockEl.textContent = h + ':' + m;
+    }
+
+    updateElapsed();
+    updateClock();
+    setInterval(updateElapsed, 1000);
+    setInterval(updateClock, 1000);
+  </script>
+
+</body>
+</html>

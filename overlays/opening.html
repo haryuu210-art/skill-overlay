@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Opening</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="themes/theme.css">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html, body {
+      width:1920px; height:1080px; overflow:hidden;
+      font-family:var(--font-gothic);
+      background:var(--depth-near);
+      color:var(--text-main);
+    }
+
+    /* ══════════════════════════════════════
+       背景 — 3層奥行き
+    ══════════════════════════════════════ */
+    .bg-far {
+      position:fixed; inset:0;
+      background:
+        radial-gradient(ellipse 140% 100% at 30% 120%, var(--depth-mid) 0%, var(--depth-far) 55%, var(--depth-near) 85%);
+    }
+    .bg-mid {
+      position:fixed; inset:0;
+      background:
+        radial-gradient(ellipse 50% 60% at 15% 50%, rgba(100,0,20,0.35) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 85% 30%, rgba(60,0,80,0.25) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 30% at 50% 100%, rgba(80,0,15,0.40) 0%, transparent 60%);
+    }
+
+    /* SVGフィルター定義（非表示） */
+    .svg-defs { position:fixed; width:0; height:0; overflow:hidden; }
+
+    /* ── 霞（SVG turbulence） ── */
+    .mist-layer { position:fixed; inset:0; overflow:hidden; pointer-events:none; }
+    .mist-band {
+      position:absolute; left:-30%; right:-30%;
+      border-radius:50%;
+      filter:url(#mistFilter);
+      animation:mistDrift ease-in-out infinite;
+    }
+    .mist-band:nth-child(1){
+      top:28%; height:200px;
+      background:radial-gradient(ellipse at 50% 50%, rgba(180,120,200,0.13) 0%, transparent 65%);
+      animation-duration:26s;
+    }
+    .mist-band:nth-child(2){
+      top:55%; height:160px;
+      background:radial-gradient(ellipse at 50% 50%, rgba(160,100,180,0.10) 0%, transparent 60%);
+      animation-duration:32s; animation-delay:-11s;
+    }
+    .mist-band:nth-child(3){
+      top:10%; height:130px;
+      background:radial-gradient(ellipse at 50% 50%, rgba(200,130,160,0.08) 0%, transparent 55%);
+      animation-duration:22s; animation-delay:-6s;
+    }
+    .mist-band:nth-child(4){
+      top:75%; height:180px;
+      background:radial-gradient(ellipse at 50% 50%, rgba(140,80,160,0.09) 0%, transparent 60%);
+      animation-duration:38s; animation-delay:-18s;
+    }
+    @keyframes mistDrift {
+      0%   { transform:translateX(-8%) scaleY(1)   skewX(-2deg); opacity:.7; }
+      35%  { transform:translateX(5%)  scaleY(1.3) skewX(1deg);  opacity:1; }
+      70%  { transform:translateX(10%) scaleY(.85) skewX(-1deg); opacity:.6; }
+      100% { transform:translateX(-8%) scaleY(1)   skewX(-2deg); opacity:.7; }
+    }
+
+    /* ── 鬼火 ── */
+    .orb-layer { position:fixed; inset:0; pointer-events:none; }
+    .orb {
+      position:absolute; border-radius:50%;
+      filter:blur(22px);
+      animation:orbFloat ease-in-out infinite;
+    }
+    @keyframes orbFloat {
+      0%,100%{ transform:translate(0,0)      scale(1);    opacity:var(--op); }
+      25%    { transform:translate(22px,-55px) scale(1.18); opacity:calc(var(--op)*1.5); }
+      60%    { transform:translate(-18px,28px) scale(.82);  opacity:calc(var(--op)*.55); }
+    }
+
+    /* ── ビネット ── */
+    .vignette {
+      position:fixed; inset:0; pointer-events:none; z-index:50;
+      background:radial-gradient(ellipse 85% 75% at 50% 50%,
+        transparent 45%,
+        rgba(0,0,0,0.28) 70%,
+        rgba(0,0,0,0.65) 100%);
+    }
+
+    /* ── スキャンライン（動く） ── */
+    .scanlines {
+      position:fixed; inset:0; pointer-events:none; z-index:49;
+      background:repeating-linear-gradient(
+        0deg, transparent, transparent 3px,
+        rgba(0,0,0,0.035) 3px, rgba(0,0,0,0.035) 4px
+      );
+      animation:scanScroll 10s linear infinite;
+    }
+    @keyframes scanScroll { from{background-position:0 0;} to{background-position:0 200px;} }
+
+    /* ── 枠線 ── */
+    .frame { position:absolute; top:36px; left:36px; right:36px; bottom:36px; pointer-events:none; z-index:20; }
+    .fl {
+      position:absolute;
+      background:linear-gradient(var(--d),
+        transparent 0%, rgba(201,162,39,.4) 20%, rgba(240,208,96,.75) 50%, rgba(201,162,39,.4) 80%, transparent 100%);
+    }
+    .fl-t { top:0;    left:8%; right:8%;  height:1px; --d:90deg; }
+    .fl-b { bottom:0; left:8%; right:8%;  height:1px; --d:90deg; }
+    .fl-l { left:0;   top:8%; bottom:8%;  width:1px;  --d:180deg; }
+    .fl-r { right:0;  top:8%; bottom:8%;  width:1px;  --d:180deg; }
+    .fl-t2{ top:6px;  left:18%;right:18%; height:1px; --d:90deg; opacity:.25; }
+    .fl-b2{ bottom:6px;left:18%;right:18%;height:1px; --d:90deg; opacity:.25; }
+
+    /* コーナー */
+    .csw { position:absolute; width:84px; height:84px; }
+    .csw svg { width:100%; height:100%; }
+    .cswTL{ top:-2px;    left:-2px; }
+    .cswTR{ top:-2px;    right:-2px;  transform:scaleX(-1); }
+    .cswBL{ bottom:-2px; left:-2px;   transform:scaleY(-1); }
+    .cswBR{ bottom:-2px; right:-2px;  transform:scale(-1); }
+
+    /* ══════════════════════════════════════
+       非対称レイアウト
+    ══════════════════════════════════════ */
+    .layout {
+      position:absolute;
+      top:50px; bottom:50px; left:50px; right:50px;
+      display:flex; align-items:stretch;
+      z-index:30;
+    }
+
+    /* ── 左パネル：巨大縦書き漢字 ── */
+    .panel-left {
+      width:340px; flex-shrink:0;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      position:relative;
+    }
+
+    /* 縦書き大文字グラフィック */
+    .kanji-graphic {
+      font-family:var(--font-mincho);
+      font-weight:800;
+      font-size:210px;
+      line-height:.9;
+      writing-mode:vertical-rl;
+      letter-spacing:16px;
+      background:var(--gold-gradient);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      opacity:.22;
+      user-select:none;
+      position:relative;
+      /* 光沢アニメ */
+    }
+    .kanji-graphic::after {
+      content:'配信';
+      position:absolute; inset:0;
+      background:linear-gradient(
+        200deg,
+        transparent 30%,
+        rgba(255,250,200,.55) 50%,
+        transparent 70%
+      );
+      background-size:200% 200%;
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      animation:kShine 6s ease-in-out infinite;
+    }
+    @keyframes kShine {
+      0%,100%{ background-position:-100% -100%; }
+      50%    { background-position:200% 200%; }
+    }
+
+    /* 左パネル下部ラベル */
+    .panel-left-label {
+      position:absolute; bottom:40px;
+      font-size:10px; letter-spacing:7px;
+      color:rgba(201,162,39,0.35); text-transform:uppercase;
+      writing-mode:vertical-rl;
+    }
+
+    /* ── 中央区切り ── */
+    .divider-v {
+      width:1px; flex-shrink:0; margin:60px 0;
+      background:linear-gradient(180deg,
+        transparent,
+        rgba(201,162,39,.45) 25%,
+        rgba(240,208,96,.65) 50%,
+        rgba(201,162,39,.45) 75%,
+        transparent);
+      position:relative;
+    }
+    .divider-v::before,
+    .divider-v::after {
+      content:'';
+      position:absolute; left:50%; transform:translateX(-50%);
+      width:6px; height:6px;
+      background:var(--gold); transform:translateX(-50%) rotate(45deg);
+    }
+    .divider-v::before { top:-8px; }
+    .divider-v::after  { bottom:-8px; }
+
+    /* ── 右パネル：メインコンテンツ ── */
+    .panel-right {
+      flex:1;
+      display:flex; flex-direction:column;
+      justify-content:center;
+      padding:0 80px 0 70px;
+      gap:0;
+    }
+
+    /* 上部小ラベル */
+    .label-top {
+      font-size:12px; letter-spacing:11px;
+      color:var(--text-sub); text-transform:uppercase;
+      margin-bottom:30px;
+    }
+
+    /* 区切り飾り */
+    .ornament {
+      display:flex; align-items:center; gap:14px;
+    }
+    .o-line { flex:1; height:1px; max-width:260px; }
+    .o-line.l { background:linear-gradient(90deg,transparent,rgba(201,162,39,.6)); }
+    .o-line.r { background:linear-gradient(90deg,rgba(201,162,39,.6),transparent); }
+    .o-dia   { width:7px; height:7px; background:var(--gold);         transform:rotate(45deg); flex-shrink:0; }
+    .o-dia.s { width:4px; height:4px; background:var(--crimson-glow); transform:rotate(45deg); flex-shrink:0; }
+
+    /* メインタイトル（筆書き明朝） */
+    .title-main {
+      font-family:var(--font-mincho);
+      font-size:76px; font-weight:800;
+      letter-spacing:10px; line-height:1.15;
+      color:var(--text-main);
+      text-shadow:
+        0 0 30px rgba(200,100,60,.40),
+        0 0 80px rgba(160,40,20,.20);
+      margin:28px 0 8px;
+    }
+    .title-sub {
+      font-size:15px; letter-spacing:10px;
+      color:var(--text-sub); text-transform:uppercase;
+      margin-bottom:32px;
+    }
+
+    /* 待機テキスト */
+    .waiting-block {
+      display:flex; flex-direction:column; gap:16px; margin-top:8px;
+    }
+    .waiting-main {
+      font-family:var(--font-mincho);
+      font-size:30px; font-weight:700; letter-spacing:8px;
+      color:rgba(240,200,160,.85);
+      text-shadow:0 0 20px rgba(200,100,60,.30);
+    }
+    .waiting-en {
+      font-size:13px; letter-spacing:8px;
+      color:rgba(138,106,90,.75); text-transform:uppercase;
+    }
+    .dots::after {
+      content:''; animation:dots 2s steps(4,end) infinite;
+    }
+    @keyframes dots{
+      0%{content:'';}25%{content:'　・';}50%{content:'　・・';}75%{content:'　・・・';}
+    }
+
+    /* ── オーラ（右パネル背後） ── */
+    .aura-right {
+      position:absolute;
+      top:50%; left:340px; right:0;
+      transform:translateY(-50%);
+      height:700px; pointer-events:none;
+      background:radial-gradient(ellipse 70% 60% at 40% 50%,
+        rgba(180,60,100,.18) 0%,
+        rgba(100,0,40,.10) 40%,
+        transparent 70%);
+      animation:auraBreath 7s ease-in-out infinite;
+      z-index:1;
+    }
+    @keyframes auraBreath{ 0%,100%{opacity:.7;transform:translateY(-50%) scale(1);} 50%{opacity:1;transform:translateY(-50%) scale(1.12);} }
+
+    /* 花びら */
+    #petalCanvas { position:fixed; inset:0; pointer-events:none; z-index:10; }
+  </style>
+</head>
+<body>
+
+  <!-- SVGフィルター定義 -->
+  <svg class="svg-defs">
+    <defs>
+      <filter id="mistFilter" x="-30%" y="-30%" width="160%" height="160%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.006" numOctaves="4" seed="7" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="70" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+        <feGaussianBlur in="displaced" stdDeviation="12"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- 背景 -->
+  <div class="bg-far"></div>
+  <div class="bg-mid"></div>
+  <div class="mist-layer">
+    <div class="mist-band"></div>
+    <div class="mist-band"></div>
+    <div class="mist-band"></div>
+    <div class="mist-band"></div>
+  </div>
+  <div class="orb-layer" id="orbLayer"></div>
+
+  <!-- エフェクト -->
+  <div class="aura-right"></div>
+  <canvas id="petalCanvas" width="1920" height="1080"></canvas>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+
+  <!-- 枠 -->
+  <div class="frame">
+    <div class="fl fl-t"></div><div class="fl fl-t2"></div>
+    <div class="fl fl-b"></div><div class="fl fl-b2"></div>
+    <div class="fl fl-l"></div><div class="fl fl-r"></div>
+    <svg class="csw cswTL" viewBox="0 0 84 84" fill="none">
+      <path d="M2 54 L2 2 L54 2" stroke="#c9a227" stroke-width="1.5"/>
+      <path d="M2 2 L18 18" stroke="#7a0010" stroke-width="1"/>
+      <rect x="0" y="0" width="4" height="4" fill="#c9a227"/>
+      <circle cx="54" cy="2" r="2.5" fill="#7a0010"/>
+      <circle cx="2"  cy="54" r="2.5" fill="#7a0010"/>
+      <path d="M10 2 L2 10" stroke="rgba(201,162,39,.35)" stroke-width=".8"/>
+      <path d="M18 2 L2 18" stroke="rgba(201,162,39,.18)" stroke-width=".6"/>
+    </svg>
+    <svg class="csw cswTR" viewBox="0 0 84 84" fill="none">
+      <path d="M2 54 L2 2 L54 2" stroke="#c9a227" stroke-width="1.5"/>
+      <path d="M2 2 L18 18" stroke="#7a0010" stroke-width="1"/>
+      <rect x="0" y="0" width="4" height="4" fill="#c9a227"/>
+      <circle cx="54" cy="2" r="2.5" fill="#7a0010"/>
+      <circle cx="2"  cy="54" r="2.5" fill="#7a0010"/>
+      <path d="M10 2 L2 10" stroke="rgba(201,162,39,.35)" stroke-width=".8"/>
+    </svg>
+    <svg class="csw cswBL" viewBox="0 0 84 84" fill="none">
+      <path d="M2 54 L2 2 L54 2" stroke="#c9a227" stroke-width="1.5"/>
+      <path d="M2 2 L18 18" stroke="#7a0010" stroke-width="1"/>
+      <rect x="0" y="0" width="4" height="4" fill="#c9a227"/>
+      <circle cx="54" cy="2" r="2.5" fill="#7a0010"/>
+      <circle cx="2"  cy="54" r="2.5" fill="#7a0010"/>
+    </svg>
+    <svg class="csw cswBR" viewBox="0 0 84 84" fill="none">
+      <path d="M2 54 L2 2 L54 2" stroke="#c9a227" stroke-width="1.5"/>
+      <path d="M2 2 L18 18" stroke="#7a0010" stroke-width="1"/>
+      <rect x="0" y="0" width="4" height="4" fill="#c9a227"/>
+      <circle cx="54" cy="2" r="2.5" fill="#7a0010"/>
+      <circle cx="2"  cy="54" r="2.5" fill="#7a0010"/>
+    </svg>
+  </div>
+
+  <!-- レイアウト -->
+  <div class="layout">
+    <!-- 左パネル -->
+    <div class="panel-left">
+      <div class="kanji-graphic">配信</div>
+      <div class="panel-left-label">Streaming Channel</div>
+    </div>
+
+    <div class="divider-v"></div>
+
+    <!-- 右パネル -->
+    <div class="panel-right">
+      <div class="label-top">― 配信開始まで　しばらくお待ちを ―</div>
+      <div class="ornament">
+        <div class="o-line l"></div>
+        <div class="o-dia s"></div><div class="o-dia"></div><div class="o-dia s"></div>
+        <div class="o-line r"></div>
+      </div>
+      <div class="title-main">まもなく<br>配信開始</div>
+      <div class="title-sub">Streaming will begin shortly</div>
+      <div class="ornament" style="margin-bottom:32px;">
+        <div class="o-line l"></div>
+        <div class="o-dia s"></div><div class="o-dia"></div><div class="o-dia s"></div>
+        <div class="o-line r"></div>
+      </div>
+      <div class="waiting-block">
+        <div class="waiting-main">しばし　お待ちを<span class="dots"></span></div>
+        <div class="waiting-en">Please wait a moment</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  /* ══════════════════════════════════════
+     鬼火オーブ
+  ══════════════════════════════════════ */
+  (function(){
+    const layer = document.getElementById('orbLayer');
+    [
+      {w:220,h:140,t: 8,l: 8, c:'rgba(180,40,80,.20)',  dur:9,  del:0,   op:.75},
+      {w:140,h: 90,t:62,l:70, c:'rgba(140,60,200,.17)', dur:13, del:-4,  op:.60},
+      {w:180,h:120,t:74,l:32, c:'rgba(200,80,40,.15)',  dur: 8, del:-7,  op:.55},
+      {w: 90,h: 60,t:22,l:56, c:'rgba(100,40,180,.19)', dur:15, del:-2,  op:.50},
+      {w:160,h:100,t:40,l:86, c:'rgba(220,100,60,.13)', dur: 7, del:-10, op:.60},
+      {w:100,h: 65,t:82,l:12, c:'rgba(160,40,100,.17)', dur:11, del:-5,  op:.50},
+    ].forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'orb';
+      el.style.cssText = `width:${d.w}px;height:${d.h}px;top:${d.t}%;left:${d.l}%;
+        background:${d.c};animation-duration:${d.dur}s;animation-delay:${d.del}s;--op:${d.op};opacity:${d.op};`;
+      layer.appendChild(el);
+    });
+  })();
+
+  /* ══════════════════════════════════════
+     花びら — 風物理エンジン
+  ══════════════════════════════════════ */
+  (function(){
+    const canvas = document.getElementById('petalCanvas');
+    const ctx    = canvas.getContext('2d');
+    const W = 1920, H = 1080;
+    const COUNT = 90;
+
+    let windBase    = 0.45;   /* 基準風速（右向き） */
+    let windGust    = 0;
+    let windTarget  = 0;
+    let gustTimer   = 0;
+
+    function rr(a,b){ return a + Math.random()*(b-a); }
+
+    function newPetal(init){
+      return {
+        x:     init ? rr(-60, W+60) : rr(-40, -5),
+        y:     init ? rr(-100, H)   : rr(-60, -5),
+        vx:    rr(-.15, .15),
+        vy:    rr(.30, 1.15),
+        size:  rr(5, 17),
+        rot:   rr(0, Math.PI*2),
+        rotV:  rr(-.022, .022),
+        swing: rr(0, Math.PI*2),
+        swingS:rr(.007, .019),
+        alpha: rr(.45, .92),
+      };
+    }
+
+    const petals = Array.from({length:COUNT}, () => newPetal(true));
+
+    function drawPetal(cx, cy, size, angle, alpha){
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.globalAlpha = alpha;
+      const s = size;
+
+      ctx.beginPath();
+      ctx.moveTo(0, -s*.50);
+      ctx.bezierCurveTo( s*.62, -s*.50,  s*.72,  s*.32, 0,  s*.52);
+      ctx.bezierCurveTo(-s*.72,  s*.32, -s*.62, -s*.50, 0, -s*.50);
+      ctx.closePath();
+
+      const g = ctx.createRadialGradient(0, -s*.08, 0, 0, 0, s*.62);
+      g.addColorStop(0,   'rgba(255,212,222,.98)');
+      g.addColorStop(.40, 'rgba(248,175,195,.86)');
+      g.addColorStop(.80, 'rgba(225,125,155,.45)');
+      g.addColorStop(1,   'rgba(200,90,130,.08)');
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      /* 葉脈 */
+      ctx.beginPath();
+      ctx.moveTo(0, -s*.38);
+      ctx.quadraticCurveTo(s*.08, s*.05, 0, s*.42);
+      ctx.strokeStyle = 'rgba(235,160,175,.22)';
+      ctx.lineWidth = .55;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function tick(){
+      /* 突風システム */
+      gustTimer--;
+      if(gustTimer <= 0){
+        windTarget = (Math.random()-.28) * 1.8;
+        gustTimer  = rr(120, 320);
+      }
+      windGust += (windTarget - windGust) * .018;
+      const totalWind = windBase + windGust;
+
+      ctx.clearRect(0, 0, W, H);
+
+      petals.forEach(p => {
+        p.swing += p.swingS;
+        /* 高度が高い（y小さい）ほど風が強い */
+        const altFactor = Math.max(0, 1 - p.y / H);
+        p.x += p.vx + Math.sin(p.swing) * .85 + totalWind * (.5 + altFactor * .9);
+        p.y += p.vy;
+        p.rot += p.rotV;
+
+        /* 画面端処理 */
+        if(p.y > H + 35 || p.x > W + 60)  Object.assign(p, newPetal(false));
+        if(p.x < -60) p.x = W + 30;
+
+        /* 上端・下端フェード */
+        const fadeTOP = Math.min(1, p.y / 80);
+        const fadeBOT = Math.min(1, (H - p.y) / 120);
+        const a = p.alpha * fadeTOP * fadeBOT;
+        if(a > .01) drawPetal(p.x, p.y, p.size, p.rot, a);
+      });
+
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+  </script>
+</body>
+</html>

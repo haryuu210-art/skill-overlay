@@ -1,0 +1,25 @@
+/* themes/cyber_neon.css — サイバーネオンテーマ */
+:root {
+  --bg:              #050a14;
+  --bg-deep:         #020610;
+  --bg-dark:         #020810;
+  --color-main:      #00e5ff;
+  --color-accent:    #ff6b35;
+  --color-gold:      #00ff88;
+  --text-main:       #e0f7ff;
+  --text-sub:        #3a7a9a;
+  --text-light:      #e0f7ff;
+  --glow:            rgba(0, 229, 255, 0.50);
+  --glow-accent:     rgba(255, 107, 53, 0.50);
+  --font-display:    'Share Tech Mono', 'Zen Kaku Gothic New', monospace;
+  --font-body:       'Zen Kaku Gothic New', sans-serif;
+  --gradient-main:   linear-gradient(135deg, #005f7a 0%, #00b4cc 50%, #00e5ff 100%);
+  --gradient-accent: linear-gradient(135deg, #cc3300 0%, #ff6b35 50%, #ff9a6c 100%);
+  --gradient-bg:     linear-gradient(160deg, #050a14 0%, #030d1a 50%, #020610 100%);
+  --canvas-width:    1920px;
+  --canvas-height:   1080px;
+  --streamer-name:   'ストリーマー名';
+  --sns-handle:      '@handle';
+  --game-title:      'GAME TITLE';
+  --next-date:       '';
+}

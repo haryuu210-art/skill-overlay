@@ -1,0 +1,38 @@
+/* themes/wafuu.css — 和風テーマ */
+:root {
+  --primary:      #d4af37;
+  --secondary:    #100808;
+  --accent:       #8b0000;
+  --text-main:    #f5e6c8;
+  --text-sub:     #c8a880;
+  --overlay-bg:   rgba(16, 8, 8, 0.88);
+  --border-color: var(--primary);
+
+  /* 奥行き背景色 */
+  --depth-far:    #080404;
+  --depth-mid:    #120808;
+  --depth-near:   #1a0c0c;
+
+  /* フォント */
+  --font-mincho:  'Shippori Mincho', 'Noto Serif JP', serif;
+  --font-gothic:  'Zen Kaku Gothic New', sans-serif;
+  --font-main:    'Zen Kaku Gothic New', sans-serif;
+  --font-display: 'Zen Kaku Gothic New', sans-serif;
+
+  /* 金色系 */
+  --gold:          #d4af37;
+  --gold-light:    #f0d060;
+  --gold-gradient: linear-gradient(135deg, #a07828 0%, #d4af37 40%, #f0d060 65%, #c9a227 100%);
+
+  /* 紅色系 */
+  --crimson:      #8b0000;
+  --crimson-glow: #cc1122;
+
+  --anim-speed:        0s;
+  --glow-intensity:    0px;
+  --particle-display:  none;
+  --canvas-width:      1920px;
+  --canvas-height:     1080px;
+  --border-radius:     4px;
+  --border-width:      2px;
+}

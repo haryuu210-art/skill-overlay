@@ -1,0 +1,25 @@
+/* themes/pastel_pop.css — パステルポップテーマ */
+:root {
+  --bg:              #fff8fc;
+  --bg-deep:         #fce4f0;
+  --bg-dark:         #2a1a2e;
+  --color-main:      #ff80ab;
+  --color-accent:    #80d8ff;
+  --color-gold:      #ffd740;
+  --text-main:       #3a1a2e;
+  --text-sub:        #b07090;
+  --text-light:      #fff8fc;
+  --glow:            rgba(255, 128, 171, 0.50);
+  --glow-accent:     rgba(128, 216, 255, 0.50);
+  --font-display:    'M PLUS Rounded 1c', 'Zen Maru Gothic', sans-serif;
+  --font-body:       'Noto Sans JP', sans-serif;
+  --gradient-main:   linear-gradient(135deg, #ff4081 0%, #ff80ab 50%, #ffb3c8 100%);
+  --gradient-accent: linear-gradient(135deg, #0091ea 0%, #80d8ff 50%, #b3ecff 100%);
+  --gradient-bg:     linear-gradient(160deg, #fff8fc 0%, #fce4f0 40%, #e8f4ff 100%);
+  --canvas-width:    1920px;
+  --canvas-height:   1080px;
+  --streamer-name:   'ストリーマー名';
+  --sns-handle:      '@handle';
+  --game-title:      'GAME TITLE';
+  --next-date:       '';
+}

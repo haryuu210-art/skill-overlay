@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Live – wafuu_dark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../themes/wafuu.css">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html, body {
+      width:1920px; height:1080px; overflow:hidden;
+      font-family:var(--font-gothic);
+      background:transparent !important;
+    }
+
+    /* ── 上下エッジライン（金グラデーション） ── */
+    .edge {
+      position:absolute; left:0; right:0; pointer-events:none; z-index:20;
+    }
+    .edge-top    { top:0; }
+    .edge-bottom { bottom:0; }
+    .edge::before {
+      content:''; display:block; height:2px;
+      background:linear-gradient(90deg,
+        transparent 0%, rgba(201,162,39,0) 5%,
+        rgba(201,162,39,.52) 22%, rgba(240,208,96,.78) 50%,
+        rgba(201,162,39,.52) 78%, rgba(201,162,39,0) 95%, transparent 100%);
+    }
+    .edge::after {
+      content:''; display:block; height:1px; margin-top:3px;
+      background:linear-gradient(90deg,
+        transparent 0%, rgba(201,162,39,0) 8%,
+        rgba(201,162,39,.22) 25%, rgba(240,208,96,.35) 50%,
+        rgba(201,162,39,.22) 75%, rgba(201,162,39,0) 92%, transparent 100%);
+    }
+    .edge-bottom::before,
+    .edge-bottom::after { transform:scaleY(-1); }
+
+    /* ── ビネット（四隅を締める） ── */
+    .vignette {
+      position:fixed; inset:0; pointer-events:none; z-index:2;
+      background:radial-gradient(ellipse 88% 78% at 50% 50%,
+        transparent 48%, rgba(0,0,0,.18) 72%, rgba(0,0,0,.52) 100%);
+    }
+
+    /* ── スキャンライン（極薄） ── */
+    .scanlines {
+      position:fixed; inset:0; pointer-events:none; z-index:1;
+      background:repeating-linear-gradient(
+        0deg, transparent, transparent 3px,
+        rgba(0,0,0,.022) 3px, rgba(0,0,0,.022) 4px);
+      animation:scanScroll 14s linear infinite;
+    }
+    @keyframes scanScroll { from{background-position:0 0;} to{background-position:0 200px;} }
+
+    /* ═══════════════════════════════
+       LIVE バッジ（左上）
+    ═══════════════════════════════ */
+    .live-badge {
+      position:absolute; top:28px; left:38px;
+      display:flex; align-items:stretch; z-index:10;
+    }
+    /* 左アクセントバー（紅） */
+    .badge-bar {
+      width:3px;
+      background:linear-gradient(180deg, var(--crimson-glow), var(--crimson));
+      flex-shrink:0;
+    }
+    .badge-body {
+      display:flex; align-items:center; gap:10px;
+      background:rgba(6,2,10,.92);
+      border:1px solid rgba(201,162,39,.30);
+      border-left:none;
+      padding:7px 20px 7px 14px;
+    }
+    /* 点滅ドット（赤） */
+    .live-dot {
+      width:9px; height:9px; border-radius:50%; flex-shrink:0;
+      background:var(--crimson-glow);
+      box-shadow:0 0 6px var(--crimson-glow), 0 0 16px rgba(204,17,34,.52);
+      animation:dotBlink 1.3s cubic-bezier(.45,.05,.55,.95) infinite;
+    }
+    @keyframes dotBlink {
+      0%,100%{ opacity:1; box-shadow:0 0 6px var(--crimson-glow), 0 0 16px rgba(204,17,34,.52); }
+      50%    { opacity:.08; box-shadow:none; }
+    }
+    .live-texts { display:flex; flex-direction:column; gap:1px; }
+    .live-text {
+      font-size:16px; font-weight:900; letter-spacing:6px;
+      color:#fff; text-transform:uppercase; line-height:1;
+    }
+    .live-sub {
+      font-size:8px; letter-spacing:5px;
+      color:rgba(201,162,39,.62); text-transform:uppercase;
+    }
+
+    /* ═══════════════════════════════
+       経過時間バッジ（LIVE真下）
+    ═══════════════════════════════ */
+    .elapsed-badge {
+      position:absolute; top:68px; left:38px;
+      display:flex; align-items:stretch; z-index:10;
+    }
+    .elapsed-bar {
+      width:3px;
+      background:linear-gradient(180deg, rgba(201,162,39,.80), rgba(201,162,39,.28));
+      flex-shrink:0;
+    }
+    .elapsed-body {
+      display:flex; align-items:center; gap:10px;
+      background:rgba(6,2,10,.86);
+      border:1px solid rgba(201,162,39,.22);
+      border-left:none;
+      padding:4px 14px 4px 12px;
+    }
+    .elapsed-label {
+      font-size:8px; letter-spacing:5px;
+      color:rgba(240,208,96,.90); text-transform:uppercase;
+    }
+    .elapsed-time {
+      font-size:15px; font-weight:700; letter-spacing:3px;
+      background:var(--gold-gradient);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      font-variant-numeric:tabular-nums;
+    }
+
+    /* ═══════════════════════════════
+       下部ステータスバー（和風デザイン）
+    ═══════════════════════════════ */
+    .status-bar {
+      position:absolute; bottom:28px; left:38px; right:38px;
+      height:34px; display:flex; align-items:stretch; z-index:10;
+    }
+
+    /* ゲームタイトル部 */
+    .sb-game {
+      display:flex; align-items:stretch;
+      background:rgba(6,2,10,.92);
+      border:1px solid rgba(201,162,39,.26);
+      border-right:none; overflow:hidden;
+    }
+    .sb-accent-l {
+      width:3px; flex-shrink:0;
+      background:linear-gradient(180deg, var(--crimson-glow), var(--crimson));
+    }
+    .sb-label {
+      font-size:8px; letter-spacing:5px;
+      color:rgba(240,208,96,.90); text-transform:uppercase;
+      padding:0 10px; align-self:center;
+    }
+    .sb-sep { width:1px; height:55%; align-self:center; background:rgba(201,162,39,.20); }
+    .sb-value {
+      font-family:var(--font-mincho);
+      font-size:13px; font-weight:700; letter-spacing:3px;
+      color:var(--text-main); padding:0 16px; align-self:center;
+    }
+    .sb-accent-gold {
+      width:3px; flex-shrink:0;
+      background:linear-gradient(180deg, var(--gold-light), var(--gold));
+    }
+    .sb-space { flex:1; }
+
+    /* 時刻部（和風：漢数字調） */
+    .sb-clock {
+      display:flex; align-items:stretch;
+      background:rgba(6,2,10,.92);
+      border:1px solid rgba(201,162,39,.26);
+      border-left:none; overflow:hidden;
+    }
+    .sb-clock-body {
+      display:flex; align-items:center; gap:10px;
+      padding:0 18px;
+    }
+    /* 桜マーク */
+    .sb-sakura {
+      font-size:13px; color:rgba(240,208,96,.55); flex-shrink:0;
+      line-height:1;
+    }
+    .sb-time {
+      font-family:var(--font-mincho);
+      font-size:15px; font-weight:700; letter-spacing:3px;
+      color:rgba(201,162,39,.85); font-variant-numeric:tabular-nums;
+    }
+    .sb-time-label {
+      font-size:8px; letter-spacing:4px;
+      color:rgba(240,208,96,.88); align-self:flex-end; padding-bottom:2px;
+    }
+
+    /* ── 花びら（極控えめ・20枚） ── */
+    #petalCanvas { position:fixed; inset:0; pointer-events:none; z-index:5; }
+
+    /* アクセシビリティ：モーション低減 */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation:none !important; transition:none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 上下エッジライン -->
+  <div class="edge edge-top"></div>
+  <div class="edge edge-bottom"></div>
+
+  <!-- エフェクト -->
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+  <canvas id="petalCanvas" width="1920" height="1080"></canvas>
+
+  <!-- LIVE バッジ（金ボーダー・漆黒背景・赤ドット点滅） -->
+  <div class="live-badge">
+    <div class="badge-bar"></div>
+    <div class="badge-body">
+      <div class="live-dot"></div>
+      <div class="live-texts">
+        <div class="live-text">Live</div>
+        <div class="live-sub">On Air</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 経過時間バッジ（金テキスト） -->
+  <div class="elapsed-badge">
+    <div class="elapsed-bar"></div>
+    <div class="elapsed-body">
+      <div class="elapsed-label">配信時間</div>
+      <div class="elapsed-time" id="elapsed">00:00:00</div>
+    </div>
+  </div>
+
+  <!-- 下部ステータスバー：ゲームタイトル + 時刻（和風デザイン） -->
+  <div class="status-bar">
+    <div class="sb-game">
+      <div class="sb-accent-l"></div>
+      <div class="sb-label">今日の配信</div><!-- ← ここを変えてください（ラベル） -->
+      <div class="sb-sep"></div>
+      <div class="sb-value" id="gameTitle">GAME TITLE</div><!-- ← ここを変えてください（タイトル） -->
+    </div>
+    <div class="sb-accent-gold"></div>
+    <div class="sb-space"></div>
+    <div class="sb-accent-gold"></div>
+    <div class="sb-clock">
+      <div class="sb-clock-body">
+        <div class="sb-sakura">✿</div>
+        <div class="sb-time" id="clockTime">00:00</div>
+        <div class="sb-time-label">時刻</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  /* ゲームタイトル ← ここを変えてください */
+  document.getElementById('gameTitle').textContent = 'GAME TITLE';
+
+  /* カウントアップタイマー & 時刻更新 */
+  const start = Date.now();
+  function tick(){
+    const s  = Math.floor((Date.now() - start) / 1000);
+    const h  = String(Math.floor(s / 3600)).padStart(2, '0');
+    const m  = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    document.getElementById('elapsed').textContent = h + ':' + m + ':' + ss;
+    const now = new Date();
+    document.getElementById('clockTime').textContent =
+      String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* 桜の花びら（極控えめ・20枚） */
+  (function(){
+    const canvas = document.getElementById('petalCanvas');
+    const ctx    = canvas.getContext('2d');
+    const W = 1920, H = 1080;
+    const COUNT = 20; /* ← ここを変えてください（花びら枚数） */
+    let windBase = .36, windGust = 0, windTarget = 0, gustTimer = 0;
+    function rr(a, b){ return a + Math.random() * (b - a); }
+    function newPetal(init){
+      return {
+        x:     init ? rr(-60, W + 60) : rr(-40, -5),
+        y:     init ? rr(-100, H)      : rr(-60, -5),
+        vx:    rr(-.10, .10),
+        vy:    rr(.20, .80),
+        size:  rr(4, 10),
+        rot:   rr(0, Math.PI * 2),
+        rotV:  rr(-.016, .016),
+        swing: rr(0, Math.PI * 2),
+        swingS:rr(.007, .017),
+        alpha: rr(.16, .46),
+      };
+    }
+    const petals = Array.from({length: COUNT}, () => newPetal(true));
+    function drawPetal(cx, cy, size, angle, alpha){
+      ctx.save();
+      ctx.translate(cx, cy); ctx.rotate(angle); ctx.globalAlpha = alpha;
+      const s = size;
+      ctx.beginPath();
+      ctx.moveTo(0, -s * .50);
+      ctx.bezierCurveTo( s * .62, -s * .50,  s * .72,  s * .32, 0,  s * .52);
+      ctx.bezierCurveTo(-s * .72,  s * .32, -s * .62, -s * .50, 0, -s * .50);
+      ctx.closePath();
+      const g = ctx.createRadialGradient(0, -s * .08, 0, 0, 0, s * .62);
+      g.addColorStop(0,   'rgba(255,212,222,.94)');
+      g.addColorStop(.40, 'rgba(248,175,195,.80)');
+      g.addColorStop(.80, 'rgba(225,125,155,.36)');
+      g.addColorStop(1,   'rgba(200,90,130,.04)');
+      ctx.fillStyle = g; ctx.fill();
+      ctx.restore();
+    }
+    function animate(){
+      gustTimer--;
+      if(gustTimer <= 0){ windTarget = (Math.random() - .28) * 1.4; gustTimer = rr(160, 420); }
+      windGust += (windTarget - windGust) * .015;
+      const tw = windBase + windGust;
+      ctx.clearRect(0, 0, W, H);
+      petals.forEach(p => {
+        p.swing += p.swingS;
+        const alt = Math.max(0, 1 - p.y / H);
+        p.x += p.vx + Math.sin(p.swing) * .62 + tw * (.38 + alt * .65);
+        p.y += p.vy;
+        p.rot += p.rotV;
+        if(p.y > H + 30 || p.x > W + 50) Object.assign(p, newPetal(false));
+        if(p.x < -50) p.x = W + 20;
+        const a = p.alpha * Math.min(1, p.y / 70) * Math.min(1, (H - p.y) / 100);
+        if(a > .01) drawPetal(p.x, p.y, p.size, p.rot, a);
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+  })();
+  </script>
+</body>
+</html>

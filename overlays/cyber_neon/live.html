@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>Live – cyber_neon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../themes/cyber_neon.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --main:#00e5ff;
+  --accent:#ff6b35;
+  --font-mono:'Share Tech Mono',monospace;
+  --font-jp:'Zen Kaku Gothic New',sans-serif;
+  --glass-bg:rgba(5,10,20,.55);
+  --glass-border:rgba(0,229,255,.3);
+}
+
+html,body{
+  width:1920px;height:1080px;
+  overflow:hidden;
+  background:transparent !important;
+  font-family:var(--font-mono);
+  color:var(--main);
+}
+
+/* ─── Scanline (极薄) ─── */
+.scanlines{
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    to bottom,
+    transparent 0px,transparent 4px,
+    rgba(0,0,0,.07) 4px,rgba(0,0,0,.07) 5px
+  );
+  pointer-events:none;
+  animation:scanShift 8s linear infinite;
+}
+@keyframes scanShift{
+  from{background-position:0 0}
+  to{background-position:0 80px}
+}
+
+/* ─── Vignette ─── */
+.vignette{
+  position:absolute;inset:0;
+  background:radial-gradient(
+    ellipse 90% 80% at 50% 50%,
+    transparent 55%,
+    rgba(0,0,0,.55) 100%
+  );
+  pointer-events:none;
+}
+
+/* ─── Canvas particles ─── */
+#particles{position:absolute;inset:0;pointer-events:none;}
+
+/* ─── Glass mixin ─── */
+.glass{
+  background:var(--glass-bg);
+  border:1px solid var(--glass-border);
+  border-radius:6px;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+
+/* ─── LIVE badge (left-top) ─── */
+.live-badge{
+  position:absolute;
+  top:36px;left:36px;    /* ← ここを変えてください（位置） */
+  display:flex;align-items:center;gap:10px;
+  padding:8px 18px;
+}
+.live-dot{
+  width:10px;height:10px;
+  border-radius:50%;
+  background:#ff2244;
+  box-shadow:0 0 8px #ff2244;
+  animation:dotBlink 1.2s cubic-bezier(.4,0,.6,1) infinite;
+}
+@keyframes dotBlink{
+  0%,100%{opacity:1;box-shadow:0 0 8px #ff2244}
+  50%{opacity:.3;box-shadow:none}
+}
+.live-text{
+  font-size:16px;
+  letter-spacing:.35em;
+  color:var(--main);
+  text-shadow:0 0 10px var(--main);
+}
+
+/* ─── Timer badge (below LIVE) ─── */
+.timer-badge{
+  position:absolute;
+  top:90px;left:36px;    /* ← ここを変えてください（位置） */
+  padding:6px 18px;
+}
+.timer-label{
+  font-size:11px;
+  letter-spacing:.3em;
+  color:rgba(0,229,255,.55);
+  margin-bottom:2px;
+}
+.timer-value{
+  font-size:22px;
+  letter-spacing:.15em;
+  color:var(--main);
+  text-shadow:0 0 10px rgba(0,229,255,.5);
+}
+
+/* ─── Bottom status bar ─── */
+.status-bar{
+  position:absolute;
+  bottom:36px;left:36px;right:36px;  /* ← ここを変えてください（位置・幅） */
+  height:60px;
+  display:flex;align-items:center;
+  padding:0 28px;
+  gap:0;
+}
+.status-separator{
+  width:1px;height:32px;
+  background:var(--glass-border);
+  margin:0 24px;
+}
+.game-label{
+  font-size:11px;
+  letter-spacing:.35em;
+  color:rgba(0,229,255,.5);
+  margin-bottom:3px;
+}
+.game-title{
+  font-family:var(--font-jp);
+  font-size:20px;          /* ← ここを変えてください（ゲームタイトルサイズ） */
+  font-weight:700;
+  color:#fff;
+  letter-spacing:.08em;
+}
+.clock-wrap{
+  margin-left:auto;
+  text-align:right;
+}
+.clock-label{
+  font-size:11px;
+  letter-spacing:.35em;
+  color:rgba(0,229,255,.5);
+  margin-bottom:3px;
+}
+.clock-value{
+  font-size:22px;
+  letter-spacing:.1em;
+  color:var(--main);
+  text-shadow:0 0 10px rgba(0,229,255,.4);
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<!-- ─── LIVE badge ─── -->
+<div class="live-badge glass">
+  <div class="live-dot"></div>
+  <div class="live-text">LIVE</div>
+</div>
+
+<!-- ─── Timer ─── -->
+<div class="timer-badge glass">
+  <div class="timer-label">ELAPSED</div>
+  <div class="timer-value" id="timer">00:00:00</div>
+</div>
+
+<!-- ─── Bottom status bar ─── -->
+<div class="status-bar glass">
+  <div>
+    <div class="game-label">NOW PLAYING</div>
+    <div class="game-title" id="gameTitle">ゲームタイトル</div><!-- ← ここを変えてください -->
+  </div>
+  <div class="status-separator"></div>
+  <div class="clock-wrap">
+    <div class="clock-label">TIME</div>
+    <div class="clock-value" id="clock">00:00:00</div>
+  </div>
+</div>
+
+<script>
+// ─── ゲームタイトル ← ここを変えてください ───
+document.getElementById('gameTitle').textContent = 'ゲームタイトル';
+
+// ─── Clock ───
+function updateClock(){
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const ss = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${hh}:${mm}:${ss}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── Elapsed timer ───
+const startTime = Date.now();
+function updateTimer(){
+  const elapsed = Math.floor((Date.now()-startTime)/1000);
+  const h = String(Math.floor(elapsed/3600)).padStart(2,'0');
+  const m = String(Math.floor((elapsed%3600)/60)).padStart(2,'0');
+  const s = String(elapsed%60).padStart(2,'0');
+  document.getElementById('timer').textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateTimer, 1000);
+updateTimer();
+
+// ─── Particle canvas (控えめ) ───
+const canvas = document.getElementById('particles');
+const ctx    = canvas.getContext('2d');
+canvas.width  = 1920;
+canvas.height = 1080;
+
+const PARTICLE_COUNT = 15; // ← ここを変えてください（粒子数）
+const particles = Array.from({length:PARTICLE_COUNT},()=>({
+  x: Math.random()*1920,
+  y: Math.random()*1080,
+  r: Math.random()*1.5+.5,
+  vx:(Math.random()-.5)*.35,
+  vy:(Math.random()-.5)*.35,
+  a: Math.random()*.35+.1
+}));
+
+function draw(){
+  ctx.clearRect(0,0,1920,1080);
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,229,255,${p.a})`;
+    ctx.shadowBlur=6;
+    ctx.shadowColor='#00e5ff';
+    ctx.fill();
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>1920) p.vx*=-1;
+    if(p.y<0||p.y>1080) p.vy*=-1;
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

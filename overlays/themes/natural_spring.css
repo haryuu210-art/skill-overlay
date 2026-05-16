@@ -1,0 +1,35 @@
+/* themes/natural_spring.css — ナチュラルスプリングテーマ */
+/* サンプル画像（緑×白のVTuberキャラ）から抽出したDNA */
+:root {
+  /* ── コアパレット ── */
+  --bg:              #e8f5ea;   /* 淡ミントグリーン */
+  --bg-deep:         #c8e6c9;   /* 少し深い草色 */
+  --bg-dark:         #1a2e1e;   /* 深みのある森の緑（バッジ背景） */
+  --color-main:      #4caf7d;   /* 草木の緑 */
+  --color-accent:    #f9c7d5;   /* 桜ピンク */
+  --color-gold:      #a8c060;   /* 若葉イエローグリーン */
+  --text-main:       #2e4a3a;   /* 深緑テキスト */
+  --text-sub:        #7a9a85;   /* サブテキスト */
+  --text-light:      #f0f7f0;   /* 明るいテキスト（暗背景用） */
+  --glow:            rgba(76, 175, 125, 0.45);
+  --glow-accent:     rgba(249, 199, 213, 0.55);
+
+  /* ── フォント ── */
+  --font-display:    'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif;
+  --font-body:       'Noto Sans JP', 'Zen Kaku Gothic New', sans-serif;
+
+  /* ── グラデーション ── */
+  --gradient-main:   linear-gradient(135deg, #4caf7d 0%, #81c784 40%, #a5d6a7 100%);
+  --gradient-accent: linear-gradient(135deg, #f48fb1 0%, #f9c7d5 50%, #fce4ec 100%);
+  --gradient-bg:     linear-gradient(160deg, #e8f5ea 0%, #f1f8e9 40%, #fce4ec 100%);
+
+  /* ── キャンバス ── */
+  --canvas-width:    1920px;
+  --canvas-height:   1080px;
+
+  /* ── ユーザー設定（購入者が変えてください） ── */
+  --streamer-name:   'ストリーマー名';
+  --sns-handle:      '@handle';
+  --game-title:      'GAME TITLE';
+  --next-date:       '';         /* 空欄でも動作します */
+}

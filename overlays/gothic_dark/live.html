@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>Live – gothic_dark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300&family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="../themes/gothic_dark.css">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: transparent !important;
+    color: var(--main, #ce93d8);
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  /* ビネット（四隅、濃いめ） */
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 85% 80% at 50% 50%,
+        transparent 55%,
+        rgba(10, 4, 18, 0.55) 78%,
+        rgba(8, 2, 14, 0.82) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Canvas（粒子、z最背面） */
+  #particle-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== 左上バッジ群 ===== */
+  .top-left {
+    position: absolute;
+    top: 36px;  /* ← ここを変えてください（上余白） */
+    left: 40px; /* ← ここを変えてください（左余白） */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 10;
+  }
+
+  /* LIVE バッジ */
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px 6px 10px;
+    background: rgba(18, 8, 24, 0.72);
+    border: 1px solid rgba(206, 147, 216, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  /* ゴシック風の斜め角 */
+  .live-badge::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px;
+    border-top: 8px solid rgba(206,147,216,0.55);
+    border-right: 8px solid transparent;
+  }
+  .live-badge-wrap { position: relative; display: inline-block; }
+
+  .live-dot {  /* ← ここを変えてください（ドットの色はアクセントカラー #f48fb1） */
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #f48fb1;
+    box-shadow: 0 0 6px rgba(244, 143, 177, 0.9);
+    animation: dotBlink 1.4s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  .live-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.25em;
+    color: rgba(206, 147, 216, 0.95);
+    text-transform: uppercase;
+  }
+
+  /* 経過時間バッジ */
+  .timer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 14px;
+    background: rgba(18, 8, 24, 0.65);
+    border: 1px solid rgba(206, 147, 216, 0.30);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .timer-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+  .timer-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 16px;
+    letter-spacing: 0.14em;
+    color: rgba(206, 147, 216, 0.80);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== 下部ステータスバー ===== */
+  .status-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    display: flex;
+    align-items: stretch;
+    z-index: 10;
+  }
+
+  /* ゴシック装飾ライン（上辺） */
+  .status-bar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(206,147,216,0.40) 15%,
+      rgba(244,143,177,0.60) 50%,
+      rgba(206,147,216,0.40) 85%,
+      transparent 100%);
+  }
+
+  .status-bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 4, 20, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .status-inner {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 48px;
+    gap: 0;
+  }
+
+  /* 左: ゴシック装飾 + ゲームタイトル */
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+  }
+
+  /* 菱形装飾 */
+  .diamond-deco {
+    width: 8px;
+    height: 8px;
+    background: rgba(244, 143, 177, 0.65);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+  .diamond-deco.small {
+    width: 5px;
+    height: 5px;
+    background: rgba(206, 147, 216, 0.40);
+  }
+
+  .game-title {  /* ← ここを変えてください（ゲームタイトル） */
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    color: rgba(206, 147, 216, 0.80);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 600px;
+  }
+
+  /* 中央セパレーター */
+  .status-sep {
+    width: 1px;
+    height: 24px;
+    background: rgba(206, 147, 216, 0.20);
+    margin: 0 32px;
+    flex-shrink: 0;
+  }
+
+  /* 右: 時刻 */
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .clock-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 20px;
+    letter-spacing: 0.14em;
+    color: rgba(206, 147, 216, 0.75);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* アニメーション */
+  @keyframes dotBlink {
+    0%, 100% { opacity: 1; box-shadow: 0 0 6px rgba(244,143,177,0.9); }
+    50%       { opacity: 0.25; box-shadow: 0 0 2px rgba(244,143,177,0.3); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .live-dot { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- パーティクル Canvas -->
+<canvas id="particle-canvas" width="1920" height="1080"></canvas>
+
+<!-- ビネット -->
+<div class="vignette"></div>
+
+<!-- 左上バッジ -->
+<div class="top-left">
+  <div class="live-badge-wrap">
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      <div class="live-label">Live</div>
+    </div>
+  </div>
+  <div class="timer-badge">
+    <!-- 時計アイコン -->
+    <svg class="timer-icon" viewBox="0 0 24 24" fill="none" stroke="rgba(206,147,216,0.7)" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="10"/>
+      <polyline points="12 6 12 12 16 14"/>
+    </svg>
+    <div class="timer-text" id="elapsed">00:00:00</div>
+  </div>
+</div>
+
+<!-- 下部ステータスバー -->
+<div class="status-bar">
+  <div class="status-bg"></div>
+  <div class="status-inner">
+    <div class="status-left">
+      <div class="diamond-deco small"></div>
+      <div class="diamond-deco"></div>
+      <div class="game-title" id="game-title">GameTitle</div>  <!-- ← ここを変えてください（ゲームタイトル） -->
+      <div class="diamond-deco small"></div>
+    </div>
+    <div class="status-sep"></div>
+    <div class="status-right">
+      <div class="diamond-deco small"></div>
+      <div class="clock-text" id="clock">00:00</div>
+      <div class="diamond-deco small"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== タイマー =====
+  const startTime = Date.now();
+  const elapsedEl = document.getElementById('elapsed');
+  const clockEl   = document.getElementById('clock');
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function updateTime() {
+    // 経過時間
+    const diff = Date.now() - startTime;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    elapsedEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+
+    // 現在時刻
+    const now = new Date();
+    clockEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  }
+  updateTime();
+  setInterval(updateTime, 1000);
+
+  // ===== パーティクル =====
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+
+  const canvas = document.getElementById('particle-canvas');
+  const ctx    = canvas.getContext('2d');
+  const W = 1920, H = 1080;
+  const COUNT = 15; // ← ここを変えてください（粒子の数、控えめ設定）
+
+  const particles = Array.from({ length: COUNT }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: 0.8 + Math.random() * 1.6,
+    vx: (Math.random() - 0.5) * 0.22,
+    vy: -(0.08 + Math.random() * 0.18),
+    alpha: 0.06 + Math.random() * 0.28,  // 控えめな透明度
+    phase: Math.random() * Math.PI * 2,
+    phaseSpeed: 0.003 + Math.random() * 0.004,
+    hue: Math.random() < 0.65 ? 280 : 340,
+    sat: 50 + Math.random() * 30,
+  }));
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    particles.forEach(p => {
+      p.phase += p.phaseSpeed;
+      const pulse = 0.8 + 0.2 * Math.sin(p.phase);
+      const a = p.alpha * pulse;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${p.hue}, ${p.sat}%, 75%, ${a})`;
+      ctx.shadowColor = `hsla(${p.hue}, 70%, 68%, ${a * 0.6})`;
+      ctx.shadowBlur = 6;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      p.x += p.vx + Math.sin(p.phase * 0.5) * 0.12;
+      p.y += p.vy;
+
+      if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+      if (p.x < -10) p.x = W + 10;
+      if (p.x > W + 10) p.x = -10;
+    });
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

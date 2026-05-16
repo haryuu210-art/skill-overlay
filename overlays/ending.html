@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Ending</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="themes/theme.css">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html, body {
+      width:1920px; height:1080px; overflow:hidden;
+      font-family:var(--font-gothic);
+      background:var(--depth-near); color:var(--text-main);
+    }
+
+    /* ── 背景3層 ── */
+    .bg-far {
+      position:fixed; inset:0;
+      background:radial-gradient(ellipse 140% 100% at 70% -20%,
+        var(--depth-mid) 0%, var(--depth-far) 50%, var(--depth-near) 82%);
+    }
+    .bg-mid {
+      position:fixed; inset:0;
+      background:
+        radial-gradient(ellipse 45% 55% at 80% 45%, rgba(100,0,20,.32) 0%, transparent 68%),
+        radial-gradient(ellipse 35% 40% at 15% 70%, rgba(60,0,80,.22) 0%, transparent 62%),
+        radial-gradient(ellipse 55% 28% at 50%  0%, rgba(90,0,18,.38) 0%, transparent 58%);
+    }
+    .svg-defs { position:fixed; width:0; height:0; overflow:hidden; }
+    .mist-layer { position:fixed; inset:0; overflow:hidden; pointer-events:none; }
+    .mist-band {
+      position:absolute; left:-30%; right:-30%; border-radius:50%;
+      filter:url(#mistFilter);
+      animation:mistDrift ease-in-out infinite;
+    }
+    .mb1{ top:18%; height:190px; background:radial-gradient(ellipse at 50% 50%,rgba(180,120,200,.12) 0%,transparent 65%); animation-duration:28s; }
+    .mb2{ top:58%; height:160px; background:radial-gradient(ellipse at 50% 50%,rgba(160,100,180,.09) 0%,transparent 60%); animation-duration:36s; animation-delay:-13s; }
+    .mb3{ top:78%; height:140px; background:radial-gradient(ellipse at 50% 50%,rgba(200,130,160,.08) 0%,transparent 55%); animation-duration:24s; animation-delay:-7s; }
+    @keyframes mistDrift {
+      0%,100%{ transform:translateX(-8%) scaleY(1)   skewX(-2deg); opacity:.75; }
+      40%    { transform:translateX(6%)  scaleY(1.28) skewX(1deg);  opacity:1; }
+      70%    { transform:translateX(9%)  scaleY(.82) skewX(-1deg); opacity:.60; }
+    }
+    .orb-layer { position:fixed; inset:0; pointer-events:none; }
+    .orb { position:absolute; border-radius:50%; filter:blur(22px); animation:orbFloat ease-in-out infinite; }
+    @keyframes orbFloat {
+      0%,100%{ transform:translate(0,0)       scale(1);    opacity:var(--op); }
+      30%    { transform:translate(24px,-52px) scale(1.18); opacity:calc(var(--op)*1.45); }
+      65%    { transform:translate(-20px,26px) scale(.84);  opacity:calc(var(--op)*.55); }
+    }
+
+    /* 上部から降る紅光 */
+    .light-top {
+      position:fixed; inset:0; pointer-events:none;
+      background:radial-gradient(ellipse 90% 55% at 65% 0%,
+        rgba(200,50,80,.24) 0%, rgba(120,0,40,.10) 45%, transparent 72%);
+      animation:lightTopBreath 8s ease-in-out infinite;
+    }
+    @keyframes lightTopBreath{ 0%,100%{opacity:.65;transform:scaleY(1);} 50%{opacity:1;transform:scaleY(1.10);} }
+
+    /* ビネット・スキャンライン */
+    .vignette { position:fixed; inset:0; pointer-events:none; z-index:50;
+      background:radial-gradient(ellipse 85% 75% at 50% 50%, transparent 45%, rgba(0,0,0,.28) 70%, rgba(0,0,0,.65) 100%); }
+    .scanlines { position:fixed; inset:0; pointer-events:none; z-index:49;
+      background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.035) 3px,rgba(0,0,0,.035) 4px);
+      animation:scanScroll 10s linear infinite; }
+    @keyframes scanScroll{ from{background-position:0 0;} to{background-position:0 200px;} }
+
+    /* 枠 */
+    .frame { position:absolute; top:36px; left:36px; right:36px; bottom:36px; pointer-events:none; z-index:20; }
+    .fl { position:absolute; background:linear-gradient(var(--d),transparent 0%,rgba(201,162,39,.4) 20%,rgba(240,208,96,.75) 50%,rgba(201,162,39,.4) 80%,transparent 100%); }
+    .fl-t{ top:0;    left:8%; right:8%;  height:1px; --d:90deg; }
+    .fl-b{ bottom:0; left:8%; right:8%;  height:1px; --d:90deg; }
+    .fl-l{ left:0;   top:8%; bottom:8%;  width:1px;  --d:180deg; }
+    .fl-r{ right:0;  top:8%; bottom:8%;  width:1px;  --d:180deg; }
+    .csw { position:absolute; width:84px; height:84px; }
+    .csw svg { width:100%; height:100%; }
+    .cswTL{ top:-2px;    left:-2px; }
+    .cswTR{ top:-2px;    right:-2px;  transform:scaleX(-1); }
+    .cswBL{ bottom:-2px; left:-2px;   transform:scaleY(-1); }
+    .cswBR{ bottom:-2px; right:-2px;  transform:scale(-1); }
+
+    /* ══════════════════════════════
+       非対称レイアウト（左60% : 右40%）
+    ══════════════════════════════ */
+    .layout {
+      position:absolute;
+      top:55px; bottom:55px; left:55px; right:55px;
+      display:flex; align-items:stretch; z-index:30;
+    }
+
+    /* ── 左ブロック ── */
+    .left {
+      flex:1;
+      display:flex; flex-direction:column;
+      justify-content:center; gap:0;
+      padding:0 70px 0 50px;
+      position:relative;
+    }
+
+    /* 霊紋（三重回転リング） */
+    .reikon {
+      position:absolute;
+      right:80px; top:50%;
+      transform:translateY(-50%);
+      width:220px; height:220px;
+      opacity:.55;
+    }
+    .rk { position:absolute; inset:0; border-radius:50%; border:1px solid; }
+    .rk1{ border-color:rgba(201,162,39,.30); animation:rkSpin 35s linear infinite; }
+    .rk2{ inset:24px; border-color:rgba(122,0,16,.50); border-top-color:var(--crimson-glow); animation:rkSpin 20s linear infinite reverse; }
+    .rk3{ inset:48px; border-color:rgba(201,162,39,.22); border-right-color:rgba(240,208,96,.5); animation:rkSpin 28s linear infinite; }
+    .rk4{ inset:70px; border-color:rgba(122,0,16,.30); animation:rkSpin 15s linear infinite reverse; }
+    @keyframes rkSpin{ to{transform:rotate(360deg);} }
+
+    /* 縦書きメインテキスト */
+    .vert-label {
+      font-size:11px; letter-spacing:8px; color:var(--text-sub);
+      text-transform:uppercase; margin-bottom:24px;
+    }
+    .thanks-ja {
+      font-family:var(--font-mincho);
+      font-size:68px; font-weight:800; line-height:1.25;
+      letter-spacing:6px; color:var(--text-main);
+      text-shadow:0 0 35px rgba(200,100,60,.38), 0 0 80px rgba(140,30,20,.18);
+      margin-bottom:10px;
+    }
+    .thanks-en {
+      font-size:13px; letter-spacing:9px; color:var(--text-sub);
+      text-transform:uppercase; margin-bottom:36px;
+    }
+    .ornament { display:flex; align-items:center; gap:14px; }
+    .o-line   { flex:1; height:1px; max-width:220px; }
+    .o-line.l { background:linear-gradient(90deg,transparent,rgba(201,162,39,.6)); }
+    .o-line.r { background:linear-gradient(90deg,rgba(201,162,39,.6),transparent); }
+    .o-dia    { width:7px; height:7px; background:var(--gold);         transform:rotate(45deg); flex-shrink:0; }
+    .o-dia.s  { width:4px; height:4px; background:var(--crimson-glow); transform:rotate(45deg); flex-shrink:0; }
+
+    .message {
+      font-family:var(--font-mincho);
+      font-size:26px; font-weight:700; letter-spacing:7px;
+      color:rgba(240,200,160,.80);
+      text-shadow:0 0 18px rgba(200,100,60,.28);
+      margin-top:28px;
+    }
+
+    /* 縦区切り */
+    .divider-v {
+      width:1px; flex-shrink:0; margin:50px 0;
+      background:linear-gradient(180deg,transparent,rgba(201,162,39,.45) 25%,rgba(240,208,96,.65) 50%,rgba(201,162,39,.45) 75%,transparent);
+    }
+
+    /* ── 右ブロック ── */
+    .right {
+      width:580px; flex-shrink:0;
+      display:flex; flex-direction:column;
+      justify-content:center; gap:32px;
+      padding:0 60px 0 70px;
+      position:relative;
+    }
+
+    /* 巨大縦書きグラフィック漢字（背景） */
+    .kanji-bg {
+      position:absolute;
+      right:30px; top:50%; transform:translateY(-50%);
+      font-family:var(--font-mincho);
+      font-weight:800; font-size:260px;
+      writing-mode:vertical-rl;
+      line-height:.9;
+      background:var(--gold-gradient);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      opacity:.08; user-select:none; pointer-events:none;
+    }
+
+    .right-label { font-size:11px; letter-spacing:8px; color:var(--text-sub); text-transform:uppercase; }
+    .right-main {
+      font-family:var(--font-mincho);
+      font-size:34px; font-weight:700; letter-spacing:5px;
+      color:var(--text-main); line-height:1.6;
+    }
+    .right-main span {
+      display:block; font-family:var(--font-gothic);
+      font-size:13px; font-weight:400; letter-spacing:6px;
+      color:var(--text-sub); margin-top:6px;
+    }
+
+    .next-box {
+      border:1px solid rgba(201,162,39,.22); padding:18px 22px; position:relative;
+    }
+    .next-box::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:1px;
+      background:linear-gradient(90deg,transparent,rgba(201,162,39,.65),transparent);
+    }
+    .next-label { font-size:10px; letter-spacing:6px; color:rgba(201,162,39,.65); text-transform:uppercase; margin-bottom:6px; }
+    .next-text  { font-family:var(--font-mincho); font-size:22px; font-weight:700; letter-spacing:5px; color:var(--text-main); }
+
+    .final-msg {
+      font-family:var(--font-mincho);
+      font-size:19px; letter-spacing:6px;
+      color:rgba(200,130,90,.80);
+    }
+
+    #petalCanvas { position:fixed; inset:0; pointer-events:none; z-index:10; }
+  </style>
+</head>
+<body>
+  <svg class="svg-defs">
+    <defs>
+      <filter id="mistFilter" x="-30%" y="-30%" width="160%" height="160%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.006" numOctaves="4" seed="3" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="70" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+        <feGaussianBlur in="displaced" stdDeviation="12"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="bg-far"></div>
+  <div class="bg-mid"></div>
+  <div class="light-top"></div>
+  <div class="mist-layer">
+    <div class="mist-band mb1"></div>
+    <div class="mist-band mb2"></div>
+    <div class="mist-band mb3"></div>
+  </div>
+  <div class="orb-layer" id="orbLayer"></div>
+  <canvas id="petalCanvas" width="1920" height="1080"></canvas>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+
+  <div class="frame">
+    <div class="fl fl-t"></div><div class="fl fl-b"></div>
+    <div class="fl fl-l"></div><div class="fl fl-r"></div>
+    <svg class="csw cswTL" viewBox="0 0 84 84" fill="none"><path d="M2 54 L2 2 L54 2" stroke="#c9a227" stroke-width="1.5"/><path d="M2 2 L18 18" stroke="#7a0010" stroke-width="1"/><rect x="0" y="0" width="4" height="4" fill="#c9a227"/><circle cx="54" cy="2" r="2.5" fill="#7a0010"/><circle cx="2" cy="54" r="2.5" fill="#7a0010"/></svg>
+    <svg class="csw cswTR" viewBox="0 0 84 84" fill="none"><path d="M2 54 L2 2 L54 2" stroke="#c9a227" stroke-width="1.5"/><path d="M2 2 L18 18" stroke="#7a0010" stroke-width="1"/><rect x="0" y="0" width="4" height="4" fill="#c9a227"/><circle cx="54" cy="2" r="2.5" fill="#7a0010"/><circle cx="2" cy="54" r="2.5" fill="#7a0010"/></svg>
+    <svg class="csw cswBL" viewBox="0 0 84 84" fill="none"><path d="M2 54 L2 2 L54 2" stroke="#c9a227" stroke-width="1.5"/><path d="M2 2 L18 18" stroke="#7a0010" stroke-width="1"/><rect x="0" y="0" width="4" height="4" fill="#c9a227"/><circle cx="54" cy="2" r="2.5" fill="#7a0010"/><circle cx="2" cy="54" r="2.5" fill="#7a0010"/></svg>
+    <svg class="csw cswBR" viewBox="0 0 84 84" fill="none"><path d="M2 54 L2 2 L54 2" stroke="#c9a227" stroke-width="1.5"/><path d="M2 2 L18 18" stroke="#7a0010" stroke-width="1"/><rect x="0" y="0" width="4" height="4" fill="#c9a227"/><circle cx="54" cy="2" r="2.5" fill="#7a0010"/><circle cx="2" cy="54" r="2.5" fill="#7a0010"/></svg>
+  </div>
+
+  <div class="layout">
+    <div class="left">
+      <div class="reikon">
+        <div class="rk rk1"></div><div class="rk rk2"></div>
+        <div class="rk rk3"></div><div class="rk rk4"></div>
+      </div>
+      <div class="vert-label">Thank you for watching</div>
+      <div class="thanks-ja">ありがとう<br>ございました</div>
+      <div class="thanks-en">本日もご視聴いただき、誠にありがとうございました</div>
+      <div class="ornament">
+        <div class="o-line l"></div>
+        <div class="o-dia s"></div><div class="o-dia"></div><div class="o-dia s"></div>
+        <div class="o-line r"></div>
+      </div>
+      <div class="message">またの御縁を ─── </div>
+    </div>
+
+    <div class="divider-v"></div>
+
+    <div class="right">
+      <div class="kanji-bg">謝</div>
+      <div class="right-label">配信チャンネル / Streaming</div>
+      <div class="right-main">
+        ゲーム配信
+        <span>Game Streaming Channel</span>
+      </div>
+      <div class="ornament" style="max-width:380px;">
+        <div class="o-line l"></div>
+        <div class="o-dia s"></div><div class="o-dia"></div><div class="o-dia s"></div>
+        <div class="o-line r"></div>
+      </div>
+      <div class="next-box">
+        <div class="next-label">Next Stream</div>
+        <div class="next-text">次回もお楽しみに</div>
+      </div>
+      <div class="final-msg">共に　歩んでいきましょう</div>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    const layer = document.getElementById('orbLayer');
+    [{w:180,h:115,t:8, l:6, c:'rgba(180,40,80,.19)', dur:10,del:0,  op:.70},
+     {w:120,h: 80,t:65,l:68,c:'rgba(140,60,200,.16)',dur:14,del:-5, op:.58},
+     {w:160,h:105,t:78,l:30,c:'rgba(200,80,40,.14)', dur: 9,del:-8, op:.52},
+     {w: 80,h: 55,t:20,l:54,c:'rgba(100,40,180,.18)',dur:16,del:-3, op:.48},
+     {w:140,h: 90,t:42,l:84,c:'rgba(220,100,60,.13)',dur: 8,del:-11,op:.58},
+    ].forEach(d=>{
+      const el=document.createElement('div'); el.className='orb';
+      el.style.cssText=`width:${d.w}px;height:${d.h}px;top:${d.t}%;left:${d.l}%;background:${d.c};animation-duration:${d.dur}s;animation-delay:${d.del}s;--op:${d.op};opacity:${d.op};`;
+      layer.appendChild(el);
+    });
+  })();
+
+  (function(){
+    const canvas=document.getElementById('petalCanvas');
+    const ctx=canvas.getContext('2d');
+    const W=1920,H=1080;
+    let windBase=.40,windGust=0,windTarget=0,gustTimer=0;
+    function rr(a,b){return a+Math.random()*(b-a);}
+    function newPetal(init){
+      return{x:init?rr(-60,W+60):rr(-40,-5),y:init?rr(-100,H):rr(-60,-5),
+        vx:rr(-.15,.15),vy:rr(.28,1.10),size:rr(5,17),rot:rr(0,Math.PI*2),
+        rotV:rr(-.022,.022),swing:rr(0,Math.PI*2),swingS:rr(.007,.019),alpha:rr(.42,.90),
+        /* 上昇組（下から舞い上がる） */
+        rising:Math.random()<.25,
+      };
+    }
+    /* 上昇花びらは初期位置とvyを反転 */
+    function newRisingPetal(){
+      return{x:rr(0,W),y:rr(H*.6,H+60),
+        vx:rr(-.20,.20),vy:rr(-1.10,-.25),size:rr(4,12),rot:rr(0,Math.PI*2),
+        rotV:rr(-.020,.020),swing:rr(0,Math.PI*2),swingS:rr(.007,.018),alpha:rr(.30,.75),rising:true};
+    }
+    const petals=[
+      ...Array.from({length:70},()=>newPetal(true)),
+      ...Array.from({length:20},()=>newRisingPetal()),
+    ];
+    function drawPetal(cx,cy,size,angle,alpha){
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.globalAlpha=alpha;
+      const s=size;
+      ctx.beginPath();ctx.moveTo(0,-s*.50);
+      ctx.bezierCurveTo(s*.62,-s*.50,s*.72,s*.32,0,s*.52);
+      ctx.bezierCurveTo(-s*.72,s*.32,-s*.62,-s*.50,0,-s*.50);
+      ctx.closePath();
+      const g=ctx.createRadialGradient(0,-s*.08,0,0,0,s*.62);
+      g.addColorStop(0,'rgba(255,212,222,.98)');g.addColorStop(.40,'rgba(248,175,195,.86)');
+      g.addColorStop(.80,'rgba(225,125,155,.45)');g.addColorStop(1,'rgba(200,90,130,.08)');
+      ctx.fillStyle=g;ctx.fill();
+      ctx.beginPath();ctx.moveTo(0,-s*.38);ctx.quadraticCurveTo(s*.08,s*.05,0,s*.42);
+      ctx.strokeStyle='rgba(235,160,175,.22)';ctx.lineWidth=.55;ctx.stroke();
+      ctx.restore();
+    }
+    function tick(){
+      gustTimer--;
+      if(gustTimer<=0){windTarget=(Math.random()-.28)*1.8;gustTimer=rr(120,320);}
+      windGust+=(windTarget-windGust)*.018;
+      const tw=windBase+windGust;
+      ctx.clearRect(0,0,W,H);
+      petals.forEach(p=>{
+        p.swing+=p.swingS;
+        const alt=Math.max(0,1-p.y/H);
+        if(p.rising){
+          p.x+=p.vx+Math.sin(p.swing)*.6+tw*.3;
+          p.y+=p.vy;
+          if(p.y<-40) Object.assign(p,newRisingPetal());
+        } else {
+          p.x+=p.vx+Math.sin(p.swing)*.85+tw*(.5+alt*.9);
+          p.y+=p.vy;
+          if(p.y>H+35||p.x>W+60) Object.assign(p,newPetal(false));
+          if(p.x<-60) p.x=W+30;
+        }
+        p.rot+=p.rotV;
+        const fadeTOP=Math.min(1,p.y/80);
+        const fadeBOT=Math.min(1,(H-p.y)/120);
+        const a=p.alpha*(p.rising?fadeBOT:fadeTOP*fadeBOT);
+        if(a>.01) drawPetal(p.x,p.y,p.size,p.rot,a);
+      });
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+  </script>
+</body>
+</html>

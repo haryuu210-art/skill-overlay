@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>Ending – cyber_neon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../themes/cyber_neon.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#050a14;
+  --main:#00e5ff;
+  --accent:#ff6b35;
+  --font-mono:'Share Tech Mono',monospace;
+  --font-jp:'Zen Kaku Gothic New',sans-serif;
+}
+
+html,body{
+  width:1920px;height:1080px;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--main);
+  font-family:var(--font-mono);
+}
+
+.grid-bg{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.06) 1px,transparent 1px);
+  background-size:80px 80px;
+}
+
+.scanlines{
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    to bottom,
+    transparent 0px,transparent 3px,
+    rgba(0,0,0,.18) 3px,rgba(0,0,0,.18) 4px
+  );
+  pointer-events:none;
+}
+
+#particles{position:absolute;inset:0;}
+
+/* ─── Corner deco ─── */
+.corner{position:absolute;width:32px;height:32px;}
+.corner::before,.corner::after{content:'';position:absolute;background:var(--main);box-shadow:0 0 6px var(--main);}
+.corner.tl{top:32px;left:32px;}
+.corner.tl::before{top:0;left:0;width:2px;height:100%;}
+.corner.tl::after{top:0;left:0;width:100%;height:2px;}
+.corner.tr{top:32px;right:32px;}
+.corner.tr::before{top:0;right:0;width:2px;height:100%;}
+.corner.tr::after{top:0;right:0;width:100%;height:2px;}
+.corner.bl{bottom:32px;left:32px;}
+.corner.bl::before{bottom:0;left:0;width:2px;height:100%;}
+.corner.bl::after{bottom:0;left:0;width:100%;height:2px;}
+.corner.br{bottom:32px;right:32px;}
+.corner.br::before{bottom:0;right:0;width:2px;height:100%;}
+.corner.br::after{bottom:0;right:0;width:100%;height:2px;}
+
+/* ─── Center layout ─── */
+.center{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;
+  gap:36px;
+  width:900px;
+}
+
+/* MISSION COMPLETE with glitch */
+.mission{
+  font-family:var(--font-mono);
+  font-size:72px;
+  letter-spacing:.22em;
+  color:var(--main);
+  text-shadow:0 0 24px var(--main),0 0 60px rgba(0,229,255,.5);
+  position:relative;
+  opacity:0;
+  animation:
+    fadeUp .8s cubic-bezier(.25,.46,.45,.94) .4s forwards,
+    glitch 3.2s cubic-bezier(.4,0,.6,1) 1.4s infinite;
+}
+.mission::before,.mission::after{
+  content:attr(data-text);
+  position:absolute;left:0;top:0;width:100%;
+}
+.mission::before{
+  color:var(--accent);
+  clip-path:polygon(0 20%,100% 20%,100% 40%,0 40%);
+  animation:glitch-a 3.2s cubic-bezier(.4,0,.6,1) 1.4s infinite;
+}
+.mission::after{
+  color:#ff00ff;
+  clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%);
+  animation:glitch-b 3.2s cubic-bezier(.4,0,.6,1) 1.6s infinite;
+}
+@keyframes glitch{
+  0%,90%,100%{transform:none;opacity:1}
+  92%{transform:skewX(-4deg) translateX(4px);opacity:.9}
+  94%{transform:skewX(3deg) translateX(-4px);opacity:1}
+  96%{transform:skewX(-2deg) translateX(2px);opacity:.95}
+}
+@keyframes glitch-a{
+  0%,90%,100%{transform:none;opacity:0}
+  92%{transform:translateX(-6px);opacity:.7}
+  94%{transform:translateX(4px);opacity:.5}
+  96%{transform:translateX(-2px);opacity:.6}
+}
+@keyframes glitch-b{
+  0%,90%,100%{transform:none;opacity:0}
+  93%{transform:translateX(6px);opacity:.6}
+  95%{transform:translateX(-3px);opacity:.4}
+  97%{transform:translateX(2px);opacity:.5}
+}
+
+/* Thank you text */
+.thankyou{
+  font-family:var(--font-jp);
+  font-weight:700;
+  font-size:52px;          /* ← ここを変えてください（ありがとうフォントサイズ） */
+  letter-spacing:.2em;
+  color:#fff;
+  text-shadow:0 0 20px rgba(255,255,255,.3);
+  opacity:0;
+  animation:fadeUp .8s cubic-bezier(.25,.46,.45,.94) 1s forwards;
+}
+
+/* ─── SNS cards ─── */
+.sns-list{
+  display:flex;gap:24px;
+  opacity:0;
+  animation:fadeUp .7s cubic-bezier(.25,.46,.45,.94) 1.5s forwards;
+}
+.sns-card{
+  border:1px solid var(--main);
+  box-shadow:0 0 12px rgba(0,229,255,.25),inset 0 0 16px rgba(0,229,255,.05);
+  border-radius:6px;
+  padding:14px 28px;
+  min-width:200px;
+  text-align:center;
+}
+.sns-card .platform{
+  font-size:12px;letter-spacing:.3em;
+  color:rgba(0,229,255,.6);
+  margin-bottom:6px;
+}
+.sns-card .handle{
+  font-size:20px;letter-spacing:.1em;
+  color:var(--main);
+}
+
+/* ─── Next broadcast ─── */
+.next-area{
+  border:1px solid rgba(0,229,255,.3);
+  border-radius:6px;
+  padding:18px 40px;
+  width:100%;
+  text-align:left;
+  display:flex;align-items:center;gap:24px;
+  opacity:0;
+  animation:fadeUp .7s cubic-bezier(.25,.46,.45,.94) 2s forwards;
+}
+.next-label{
+  font-size:12px;letter-spacing:.4em;
+  color:var(--accent);
+  text-shadow:0 0 8px var(--accent);
+  white-space:nowrap;
+}
+.next-separator{width:1px;height:40px;background:rgba(0,229,255,.3);}
+.next-content{
+  display:flex;flex-direction:column;gap:4px;
+}
+.next-date{
+  font-size:13px;letter-spacing:.2em;
+  color:rgba(0,229,255,.6);
+}
+.next-title{
+  font-family:var(--font-jp);
+  font-size:22px;           /* ← ここを変えてください（次回予告テキストサイズ） */
+  font-weight:700;
+  color:#fff;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .mission,.thankyou,.sns-list,.next-area{opacity:1}
+  .mission::before,.mission::after{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="grid-bg"></div>
+<div class="scanlines"></div>
+
+<div class="corner tl"></div>
+<div class="corner tr"></div>
+<div class="corner bl"></div>
+<div class="corner br"></div>
+
+<div class="center">
+  <div class="mission" data-text="MISSION COMPLETE">MISSION COMPLETE</div>
+
+  <div class="thankyou">ありがとうございました</div>
+
+  <!-- ─── SNSカード ← ここを変えてください ─── -->
+  <div class="sns-list">
+    <div class="sns-card">
+      <div class="platform">TWITTER / X</div>
+      <div class="handle">@your_handle</div><!-- ← ここを変えてください -->
+    </div>
+    <div class="sns-card">
+      <div class="platform">YOUTUBE</div>
+      <div class="handle">@your_channel</div><!-- ← ここを変えてください -->
+    </div>
+    <div class="sns-card">
+      <div class="platform">DISCORD</div>
+      <div class="handle">discord.gg/xxxx</div><!-- ← ここを変えてください -->
+    </div>
+  </div>
+
+  <!-- ─── 次回予告 ← ここを変えてください ─── -->
+  <div class="next-area">
+    <div class="next-label">NEXT<br>BROADCAST</div>
+    <div class="next-separator"></div>
+    <div class="next-content">
+      <div class="next-date">2026.05.11 (MON) 21:00</div><!-- ← ここを変えてください（日時） -->
+      <div class="next-title">次回のゲームタイトル / 配信内容</div><!-- ← ここを変えてください -->
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Particle canvas ───
+const canvas = document.getElementById('particles');
+const ctx    = canvas.getContext('2d');
+canvas.width  = 1920;
+canvas.height = 1080;
+
+const PARTICLE_COUNT = 30; // ← ここを変えてください（粒子数）
+const particles = Array.from({length:PARTICLE_COUNT},()=>({
+  x: Math.random()*1920,
+  y: Math.random()*1080,
+  r: Math.random()*2.5+.5,
+  vx:(Math.random()-.5)*.7,
+  vy:(Math.random()-.5)*.7,
+  a: Math.random()*.7+.15
+}));
+
+function draw(){
+  ctx.clearRect(0,0,1920,1080);
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,229,255,${p.a})`;
+    ctx.shadowBlur=10;
+    ctx.shadowColor='#00e5ff';
+    ctx.fill();
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>1920) p.vx*=-1;
+    if(p.y<0||p.y>1080) p.vy*=-1;
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

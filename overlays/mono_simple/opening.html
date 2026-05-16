@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opening – mono_simple</title>
+  <link rel="stylesheet" href="../themes/mono_simple.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── リセット & ベース ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0d0d0d;
+      --main:    #e0e0e0;
+      --accent:  #ffffff;
+      --line-w:  1px;
+    }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--main);
+      font-family: 'Cormorant Garamond', 'Noto Sans JP', serif;
+    }
+
+    /* ── グリッドパターン背景 ── */
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.01) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.01) 1px, transparent 1px);
+      background-size: 80px 80px;
+      pointer-events: none;
+    }
+
+    /* ── 上下ライン ── */
+    .line-top,
+    .line-bottom {
+      position: absolute;
+      left: 0; right: 0;
+      height: var(--line-w);
+      background: var(--accent);
+      opacity: .6;
+    }
+    .line-top    { top: 48px; }
+    .line-bottom { bottom: 48px; }
+
+    /* ── メインコンテンツ ── */
+    .stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      opacity: 0;
+      animation: fadeIn 2s ease forwards;
+      animation-delay: .4s;
+    }
+
+    /* ── 配信者名 ── */  /* ← ここを変えてください */
+    .streamer-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 128px;
+      font-weight: 300;
+      letter-spacing: .08em;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    /* ── 名前下の細横線 ── */
+    .divider {
+      width: 320px;
+      height: var(--line-w);
+      background: var(--main);
+      opacity: .5;
+      margin: 28px 0 24px;
+    }
+
+    /* ── STARTING SOON ── */
+    .label-soon {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: .4em;
+      color: var(--main);
+      opacity: .7;
+      text-transform: uppercase;
+    }
+
+    /* ── SNSハンドル（下部） ── */  /* ← ここを変えてください */
+    .sns-handle {
+      position: absolute;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: .25em;
+      color: var(--main);
+      opacity: .5;
+      white-space: nowrap;
+    }
+
+    /* ── フェードイン ── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0);   }
+    }
+
+    /* ── ライン遅延フェード ── */
+    .line-top, .line-bottom {
+      opacity: 0;
+      animation: fadeInLine 1.6s ease forwards;
+    }
+    .line-top    { animation-delay: .1s; }
+    .line-bottom { animation-delay: .2s; }
+    @keyframes fadeInLine {
+      from { opacity: 0; }
+      to   { opacity: .6; }
+    }
+
+    /* ── モーション低減 ── */
+    @media (prefers-reduced-motion: reduce) {
+      .stage, .line-top, .line-bottom { animation: none; opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="line-top"></div>
+  <div class="line-bottom"></div>
+
+  <div class="stage">
+    <!-- ← ここを変えてください：配信者名 -->
+    <h1 class="streamer-name">YourName</h1>
+
+    <div class="divider"></div>
+
+    <p class="label-soon">Starting Soon</p>
+  </div>
+
+  <!-- ← ここを変えてください：SNSハンドル -->
+  <p class="sns-handle">@yourhandle &nbsp;/&nbsp; twitch.tv/yourname</p>
+
+</body>
+</html>

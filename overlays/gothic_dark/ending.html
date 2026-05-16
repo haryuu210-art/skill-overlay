@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>Ending – gothic_dark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300&family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="../themes/gothic_dark.css">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--bg, #120818);
+    color: var(--main, #ce93d8);
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  /* 背景グラデーション */
+  .bg-gradient {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 100% 70% at 50% 100%, rgba(80,20,110,0.22) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 50% 40%, rgba(110,40,140,0.10) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  /* 装飾枠 */
+  .gothic-frame {
+    position: absolute;
+    inset: 40px;
+    pointer-events: none;
+  }
+  .gothic-frame::before,
+  .gothic-frame::after {
+    content: '';
+    position: absolute;
+    border: 1px solid rgba(206, 147, 216, 0.22);
+  }
+  .gothic-frame::before { inset: 0; }
+  .gothic-frame::after  { inset: 8px; border-color: rgba(244, 143, 177, 0.10); }
+
+  .corner {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+  }
+  .corner::before, .corner::after {
+    content: '';
+    position: absolute;
+    background: rgba(206, 147, 216, 0.45);
+  }
+  .corner::before { width: 40px; height: 1px; }
+  .corner::after  { width: 1px; height: 40px; }
+  .corner.tl { top: 48px; left: 48px; }
+  .corner.tr { top: 48px; right: 48px; }
+  .corner.tr::before { right: 0; }
+  .corner.tr::after  { right: 0; }
+  .corner.bl { bottom: 48px; left: 48px; }
+  .corner.bl::before { bottom: 0; }
+  .corner.bl::after  { bottom: 0; }
+  .corner.br { bottom: 48px; right: 48px; }
+  .corner.br::before { right: 0; bottom: 0; }
+  .corner.br::after  { right: 0; bottom: 0; }
+
+  /* 薔薇 SVG 装飾（左右） */
+  .rose-deco {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    animation: fadeIn 2s ease 1.0s both;
+  }
+  .rose-deco.left  { left: 130px; }
+  .rose-deco.right { right: 130px; transform: translateY(-50%) scaleX(-1); }
+
+  /* 水平ライン */
+  .h-line {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 1px;
+    background: linear-gradient(90deg,
+      transparent 0%, rgba(206,147,216,0.4) 25%,
+      rgba(244,143,177,0.65) 50%,
+      rgba(206,147,216,0.4) 75%, transparent 100%);
+  }
+  .h-line.top    { top: 110px; width: 900px; }
+  .h-line.bottom { bottom: 110px; width: 900px; }
+
+  /* 中央コンテンツ */
+  .center-wrap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    width: 1000px;
+  }
+
+  .farewell-text {  /* ← ここを変えてください（メインテキスト） */
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 96px;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    color: var(--main, #ce93d8);
+    text-shadow:
+      0 0 40px rgba(206,147,216,0.55),
+      0 0 90px rgba(206,147,216,0.25),
+      0 0 180px rgba(148,70,200,0.15);
+    opacity: 0;
+    animation: textReveal 2.8s cubic-bezier(0.16,1,0.3,1) 0.3s both;
+  }
+
+  .divider-ornament {
+    margin: 22px auto;
+    width: 220px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1.5s ease 1.8s both;
+  }
+  .divider-ornament span { display: block; background: rgba(206, 147, 216, 0.50); }
+  .divider-ornament .line { width: 80px; height: 1px; }
+  .divider-ornament .dot  { width: 4px; height: 4px; border-radius: 50%; }
+
+  .streamer-name {  /* ← ここを変えてください（配信者名） */
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 38px;
+    letter-spacing: 0.18em;
+    color: rgba(244, 143, 177, 0.85);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeIn 1.8s ease 2.4s both;
+  }
+
+  /* SNS エリア */
+  .sns-bar {  /* ← ここを変えてください（SNSアカウント） */
+    position: absolute;
+    bottom: 130px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 48px;
+    align-items: center;
+    opacity: 0;
+    animation: fadeIn 2s ease 3.0s both;
+  }
+  .sns-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: rgba(206, 147, 216, 0.6);
+  }
+  .sns-icon { width: 18px; height: 18px; fill: rgba(206, 147, 216, 0.6); }
+  .sns-dot-sep {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(244, 143, 177, 0.30);
+  }
+
+  /* 次回予告 */
+  .next-info {  /* ← ここを変えてください（次回予告テキスト） */
+    position: absolute;
+    bottom: 78px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    opacity: 0;
+    animation: fadeIn 2s ease 3.6s both;
+  }
+  .next-label {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: rgba(206, 147, 216, 0.35);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .next-text {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 15px;
+    letter-spacing: 0.10em;
+    color: rgba(206, 147, 216, 0.65);
+  }
+
+  /* Canvas */
+  #particle-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  @keyframes textReveal {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); filter: blur(6px); }
+    to   { opacity: 1; transform: translateY(0)    scale(1);    filter: blur(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .farewell-text, .divider-ornament, .streamer-name,
+    .sns-bar, .next-info, .rose-deco { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-gradient"></div>
+
+<!-- 装飾枠 -->
+<div class="gothic-frame"></div>
+<div class="corner tl"></div>
+<div class="corner tr"></div>
+<div class="corner bl"></div>
+<div class="corner br"></div>
+<div class="h-line top"></div>
+<div class="h-line bottom"></div>
+
+<!-- 薔薇装飾 SVG（左右） -->
+<svg class="rose-deco left" width="140" height="180" viewBox="0 0 140 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 茎・葉 -->
+  <path d="M70 175 C70 175 68 130 66 110 C64 90 55 80 55 80" stroke="rgba(148,70,200,0.4)" stroke-width="1.5" fill="none"/>
+  <path d="M66 110 C60 100 48 98 44 90" stroke="rgba(148,70,200,0.3)" stroke-width="1" fill="none"/>
+  <ellipse cx="44" cy="88" rx="10" ry="6" transform="rotate(-30 44 88)" fill="rgba(148,70,200,0.18)" stroke="rgba(206,147,216,0.3)" stroke-width="0.8"/>
+  <!-- 花びら外側 -->
+  <ellipse cx="70" cy="72" rx="22" ry="16" transform="rotate(-20 70 72)" fill="rgba(206,147,216,0.12)" stroke="rgba(206,147,216,0.35)" stroke-width="0.8"/>
+  <ellipse cx="70" cy="72" rx="22" ry="16" transform="rotate(20 70 72)" fill="rgba(206,147,216,0.10)" stroke="rgba(206,147,216,0.30)" stroke-width="0.8"/>
+  <ellipse cx="70" cy="72" rx="18" ry="22" transform="rotate(0 70 72)" fill="rgba(206,147,216,0.10)" stroke="rgba(206,147,216,0.30)" stroke-width="0.8"/>
+  <!-- 花びら中間 -->
+  <ellipse cx="70" cy="68" rx="14" ry="10" transform="rotate(-10 70 68)" fill="rgba(244,143,177,0.15)" stroke="rgba(244,143,177,0.40)" stroke-width="0.8"/>
+  <ellipse cx="70" cy="68" rx="14" ry="10" transform="rotate(40 70 68)" fill="rgba(244,143,177,0.12)" stroke="rgba(244,143,177,0.35)" stroke-width="0.8"/>
+  <!-- 花芯 -->
+  <circle cx="70" cy="66" r="7" fill="rgba(244,143,177,0.25)" stroke="rgba(244,143,177,0.55)" stroke-width="0.8"/>
+  <circle cx="70" cy="66" r="3.5" fill="rgba(244,143,177,0.40)"/>
+  <!-- トゲ -->
+  <path d="M67 120 L62 126 L70 122" stroke="rgba(148,70,200,0.35)" stroke-width="1" fill="rgba(148,70,200,0.15)"/>
+  <path d="M68 140 L74 148 L66 143" stroke="rgba(148,70,200,0.30)" stroke-width="1" fill="rgba(148,70,200,0.12)"/>
+</svg>
+
+<svg class="rose-deco right" width="140" height="180" viewBox="0 0 140 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M70 175 C70 175 68 130 66 110 C64 90 55 80 55 80" stroke="rgba(148,70,200,0.4)" stroke-width="1.5" fill="none"/>
+  <path d="M66 110 C60 100 48 98 44 90" stroke="rgba(148,70,200,0.3)" stroke-width="1" fill="none"/>
+  <ellipse cx="44" cy="88" rx="10" ry="6" transform="rotate(-30 44 88)" fill="rgba(148,70,200,0.18)" stroke="rgba(206,147,216,0.3)" stroke-width="0.8"/>
+  <ellipse cx="70" cy="72" rx="22" ry="16" transform="rotate(-20 70 72)" fill="rgba(206,147,216,0.12)" stroke="rgba(206,147,216,0.35)" stroke-width="0.8"/>
+  <ellipse cx="70" cy="72" rx="22" ry="16" transform="rotate(20 70 72)" fill="rgba(206,147,216,0.10)" stroke="rgba(206,147,216,0.30)" stroke-width="0.8"/>
+  <ellipse cx="70" cy="72" rx="18" ry="22" fill="rgba(206,147,216,0.10)" stroke="rgba(206,147,216,0.30)" stroke-width="0.8"/>
+  <ellipse cx="70" cy="68" rx="14" ry="10" transform="rotate(-10 70 68)" fill="rgba(244,143,177,0.15)" stroke="rgba(244,143,177,0.40)" stroke-width="0.8"/>
+  <ellipse cx="70" cy="68" rx="14" ry="10" transform="rotate(40 70 68)" fill="rgba(244,143,177,0.12)" stroke="rgba(244,143,177,0.35)" stroke-width="0.8"/>
+  <circle cx="70" cy="66" r="7" fill="rgba(244,143,177,0.25)" stroke="rgba(244,143,177,0.55)" stroke-width="0.8"/>
+  <circle cx="70" cy="66" r="3.5" fill="rgba(244,143,177,0.40)"/>
+  <path d="M67 120 L62 126 L70 122" stroke="rgba(148,70,200,0.35)" stroke-width="1" fill="rgba(148,70,200,0.15)"/>
+  <path d="M68 140 L74 148 L66 143" stroke="rgba(148,70,200,0.30)" stroke-width="1" fill="rgba(148,70,200,0.12)"/>
+</svg>
+
+<!-- Canvas -->
+<canvas id="particle-canvas" width="1920" height="1080"></canvas>
+
+<!-- 中央テキスト -->
+<div class="center-wrap">
+  <div class="farewell-text">Until We Meet Again...</div>  <!-- ← ここを変えてください -->
+  <div class="divider-ornament">
+    <span class="line"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="line"></span>
+  </div>
+  <div class="streamer-name">YourName</div>  <!-- ← ここを変えてください（配信者名） -->
+</div>
+
+<!-- SNS バー -->
+<div class="sns-bar">
+  <div class="sns-item">
+    <svg class="sns-icon" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.259 5.63 5.905-5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    <span>@YourTwitter</span>  <!-- ← ここを変えてください -->
+  </div>
+  <div class="sns-dot-sep"></div>
+  <div class="sns-item">
+    <svg class="sns-icon" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+    <span>YourChannel</span>  <!-- ← ここを変えてください -->
+  </div>
+  <div class="sns-dot-sep"></div>
+  <div class="sns-item">
+    <svg class="sns-icon" viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
+    <span>YourTwitch</span>  <!-- ← ここを変えてください -->
+  </div>
+</div>
+
+<!-- 次回予告 -->
+<div class="next-info">
+  <div class="next-label">Next Stream</div>
+  <div class="next-text">未定 / TBD</div>  <!-- ← ここを変えてください（次回日程） -->
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = 1920, H = 1080;
+  const COUNT = 20; // ← ここを変えてください（粒子の数）
+
+  // 粒子は画面上部から生まれ、フェードアウトしながら消えていく
+  const particles = Array.from({ length: COUNT }, () => spawnParticle(true));
+
+  function spawnParticle(random) {
+    return {
+      x: Math.random() * W,
+      y: random ? Math.random() * H : H * 0.85 + Math.random() * H * 0.15,
+      r: 1.0 + Math.random() * 2.0,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: -(0.15 + Math.random() * 0.3),
+      alpha: 0.08 + Math.random() * 0.45,
+      life: random ? Math.random() : 0,      // 0→1 で消える
+      lifeSpeed: 0.0008 + Math.random() * 0.0015,
+      phase: Math.random() * Math.PI * 2,
+      phaseSpeed: 0.003 + Math.random() * 0.005,
+      hue: Math.random() < 0.65 ? 280 : 340,
+      sat: 55 + Math.random() * 35,
+    };
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    particles.forEach((p, i) => {
+      p.phase += p.phaseSpeed;
+      p.life  += p.lifeSpeed;
+
+      // 消えていく演出: life が 0.7 を超えたらフェードアウト
+      const fade = p.life > 0.7 ? 1 - (p.life - 0.7) / 0.3 : 1;
+      if (fade <= 0) {
+        particles[i] = spawnParticle(false);
+        return;
+      }
+
+      const pulse = 0.75 + 0.25 * Math.sin(p.phase);
+      const a = p.alpha * pulse * fade;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${p.hue}, ${p.sat}%, 78%, ${a})`;
+      ctx.shadowColor = `hsla(${p.hue}, 80%, 70%, ${a * 0.7})`;
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      p.x += p.vx + Math.sin(p.phase * 0.6) * 0.15;
+      p.y += p.vy;
+    });
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

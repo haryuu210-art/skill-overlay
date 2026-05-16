@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ending – mono_simple</title>
+  <link rel="stylesheet" href="../themes/mono_simple.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:     #0d0d0d;
+      --main:   #e0e0e0;
+      --accent: #ffffff;
+      --line-w: 1px;
+    }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--main);
+      font-family: 'Cormorant Garamond', 'Noto Sans JP', serif;
+    }
+
+    /* ── グリッドパターン背景 ── */
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.01) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.01) 1px, transparent 1px);
+      background-size: 80px 80px;
+      pointer-events: none;
+    }
+
+    /* ── 上下ライン ── */
+    .line-top,
+    .line-bottom {
+      position: absolute;
+      left: 0; right: 0;
+      height: var(--line-w);
+      background: var(--accent);
+      opacity: 0;
+      animation: fadeInLine 1.6s ease forwards;
+    }
+    .line-top    { top: 48px;    animation-delay: .1s; }
+    .line-bottom { bottom: 48px; animation-delay: .2s; }
+    @keyframes fadeInLine {
+      from { opacity: 0; }
+      to   { opacity: .6; }
+    }
+
+    /* ── ステージ全体 ── */
+    .stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      opacity: 0;
+      animation: fadeIn 2s ease forwards;
+      animation-delay: .5s;
+    }
+
+    /* ── "Thank you." ── */
+    .thank-you {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 144px;
+      font-weight: 300;
+      letter-spacing: .04em;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    /* ── 区切り線 ── */
+    .divider {
+      width: 480px;
+      height: var(--line-w);
+      background: var(--main);
+      opacity: .4;
+      margin: 36px 0 32px;
+    }
+
+    /* ── 配信者名 ── */  /* ← ここを変えてください */
+    .streamer-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      font-weight: 400;
+      letter-spacing: .2em;
+      color: var(--main);
+      opacity: .85;
+    }
+
+    /* ── SNSハンドル ── */  /* ← ここを変えてください */
+    .sns-handle {
+      margin-top: 12px;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: .25em;
+      color: var(--main);
+      opacity: .5;
+    }
+
+    /* ── 次回予告 ── */  /* ← ここを変えてください */
+    .next-info {
+      position: absolute;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .next-label {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: .4em;
+      color: var(--main);
+      opacity: .4;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .next-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: .15em;
+      color: var(--main);
+      opacity: .65;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0);   }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stage, .line-top, .line-bottom { animation: none; opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="line-top"></div>
+  <div class="line-bottom"></div>
+
+  <div class="stage">
+    <p class="thank-you">Thank you.</p>
+
+    <div class="divider"></div>
+
+    <!-- ← ここを変えてください：配信者名 -->
+    <p class="streamer-name">YourName</p>
+
+    <!-- ← ここを変えてください：SNSハンドル -->
+    <p class="sns-handle">@yourhandle &nbsp;/&nbsp; twitch.tv/yourname</p>
+  </div>
+
+  <!-- ← ここを変えてください：次回予告 -->
+  <div class="next-info">
+    <span class="next-label">Next Stream</span>
+    <span class="next-text">Coming Soon</span>
+  </div>
+
+</body>
+</html>

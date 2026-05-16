@@ -1,0 +1,30 @@
+/* themes/theme.css — 幻想和風テーマ 完全版 */
+:root {
+  /* ── 3層の奥行き色 ── */
+  --depth-far:    #0e001a;   /* 遠景：深紫 */
+  --depth-mid:    #1e0008;   /* 中景：深紅 */
+  --depth-near:   #06020a;   /* 手前：漆黒 */
+  --bg:           var(--depth-near);
+
+  /* ── メインカラー ── */
+  --crimson:      #7a0010;
+  --crimson-glow: #cc1122;
+  --gold:         #c9a227;
+  --gold-light:   #f0d060;
+  --gold-dark:    #7a5f10;
+  --petal-core:   rgba(255,210,220,0.98);
+  --petal-mid:    rgba(245,170,190,0.85);
+  --petal-edge:   rgba(200,90,130,0.10);
+  --text-main:    #f0e0d0;
+  --text-sub:     #8a6a5a;
+
+  /* ── フォント ── */
+  --font-mincho:  'Shippori Mincho', serif;        /* 筆感のある明朝 */
+  --font-gothic:  'Zen Kaku Gothic New', sans-serif;
+
+  /* ── グラデーション ── */
+  --gold-gradient: linear-gradient(135deg, #7a5f10 0%, #c9a227 28%, #f0d060 50%, #c9a227 72%, #7a5f10 100%);
+
+  --canvas-width: 1920px;
+  --canvas-height: 1080px;
+}

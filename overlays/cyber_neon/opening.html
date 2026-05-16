@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>Opening – cyber_neon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../themes/cyber_neon.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#050a14;
+  --main:#00e5ff;
+  --accent:#ff6b35;
+  --font-mono:'Share Tech Mono',monospace;
+  --font-jp:'Zen Kaku Gothic New',sans-serif;
+}
+
+html,body{
+  width:1920px;height:1080px;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--main);
+  font-family:var(--font-mono);
+}
+
+/* ─── Grid background ─── */
+.grid-bg{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.06) 1px,transparent 1px);
+  background-size:80px 80px;
+}
+
+/* ─── Scanline overlay ─── */
+.scanlines{
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0,0,0,.18) 3px,
+    rgba(0,0,0,.18) 4px
+  );
+  pointer-events:none;
+}
+
+/* ─── Top scan-line animation ─── */
+.scan-bar{
+  position:absolute;top:0;left:0;
+  width:100%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--main),transparent);
+  box-shadow:0 0 12px var(--main);
+  animation:scanDown 4s cubic-bezier(.4,0,.6,1) infinite;
+}
+@keyframes scanDown{
+  0%{top:0;opacity:1}
+  90%{top:1078px;opacity:.6}
+  100%{top:1078px;opacity:0}
+}
+
+/* ─── Top decorative line ─── */
+.top-line{
+  position:absolute;top:60px;left:0;
+  width:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--main),transparent);
+  animation:expandLine 1.2s cubic-bezier(.25,.46,.45,.94) .3s forwards;
+}
+.top-line::after{
+  content:'';position:absolute;right:0;top:-2px;
+  width:4px;height:5px;background:var(--main);
+  box-shadow:0 0 8px var(--main);
+}
+@keyframes expandLine{to{width:100%;}}
+
+/* ─── Canvas ─── */
+#particles{position:absolute;inset:0;}
+
+/* ─── Center block ─── */
+.center{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-54%);
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:28px;
+}
+
+/* Streamer name */
+.streamer-name{
+  font-family:var(--font-jp);
+  font-weight:900;
+  font-size:96px;           /* ← ここを変えてください（フォントサイズ） */
+  letter-spacing:.12em;
+  color:var(--main);
+  text-shadow:
+    0 0 20px var(--main),
+    0 0 50px rgba(0,229,255,.6),
+    0 0 100px rgba(0,229,255,.3);
+  opacity:0;
+  animation:fadeUp .9s cubic-bezier(.25,.46,.45,.94) .8s forwards;
+}
+
+/* LOADING text */
+.loading-label{
+  font-size:18px;
+  letter-spacing:.4em;
+  color:rgba(0,229,255,.7);
+  opacity:0;
+  animation:fadeUp .7s cubic-bezier(.25,.46,.45,.94) 1.3s forwards;
+}
+
+/* Progress bar */
+.progress-wrap{
+  width:560px;height:3px;
+  background:rgba(0,229,255,.15);
+  border-radius:2px;
+  overflow:hidden;
+  opacity:0;
+  animation:fadeUp .6s cubic-bezier(.25,.46,.45,.94) 1.5s forwards;
+}
+.progress-bar{
+  height:100%;width:0;
+  background:linear-gradient(90deg,var(--main),rgba(0,229,255,.4));
+  box-shadow:0 0 12px var(--main);
+  animation:progressFill 5s cubic-bezier(.4,0,.2,1) 1.8s forwards;
+}
+@keyframes progressFill{to{width:100%;}}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ─── Bottom area ─── */
+.bottom{
+  position:absolute;
+  bottom:80px;left:50%;
+  transform:translateX(-50%);
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+}
+
+.sns-handle{
+  font-size:22px;              /* ← ここを変えてください（SNSフォントサイズ） */
+  letter-spacing:.2em;
+  color:rgba(0,229,255,.8);
+  opacity:0;
+  animation:fadeUp .7s cubic-bezier(.25,.46,.45,.94) 2s forwards;
+}
+
+.stand-by{
+  font-size:14px;
+  letter-spacing:.5em;
+  color:var(--accent);
+  text-shadow:0 0 10px var(--accent);
+  animation:blink 1.1s cubic-bezier(.4,0,.6,1) 2.2s infinite both;
+  opacity:0;
+}
+@keyframes blink{
+  0%,100%{opacity:0}
+  50%{opacity:1}
+}
+
+/* ─── Corner deco ─── */
+.corner{position:absolute;width:32px;height:32px;}
+.corner::before,.corner::after{content:'';position:absolute;background:var(--main);box-shadow:0 0 6px var(--main);}
+.corner.tl{top:32px;left:32px;}
+.corner.tl::before{top:0;left:0;width:2px;height:100%;}
+.corner.tl::after{top:0;left:0;width:100%;height:2px;}
+.corner.tr{top:32px;right:32px;}
+.corner.tr::before{top:0;right:0;width:2px;height:100%;}
+.corner.tr::after{top:0;right:0;width:100%;height:2px;}
+.corner.bl{bottom:32px;left:32px;}
+.corner.bl::before{bottom:0;left:0;width:2px;height:100%;}
+.corner.bl::after{bottom:0;left:0;width:100%;height:2px;}
+.corner.br{bottom:32px;right:32px;}
+.corner.br::before{bottom:0;right:0;width:2px;height:100%;}
+.corner.br::after{bottom:0;right:0;width:100%;height:2px;}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .streamer-name,.loading-label,.progress-wrap,.sns-handle,.stand-by{opacity:1}
+  .top-line{width:100%}
+  .progress-bar{width:60%}
+}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="grid-bg"></div>
+<div class="scanlines"></div>
+<div class="scan-bar"></div>
+<div class="top-line"></div>
+
+<div class="corner tl"></div>
+<div class="corner tr"></div>
+<div class="corner bl"></div>
+<div class="corner br"></div>
+
+<div class="center">
+  <div class="streamer-name" id="streamerName">YOUR NAME</div><!-- ← ここを変えてください（配信者名） -->
+  <div class="loading-label">LOADING...</div>
+  <div class="progress-wrap"><div class="progress-bar"></div></div>
+</div>
+
+<div class="bottom">
+  <div class="sns-handle" id="snsHandle">@your_handle</div><!-- ← ここを変えてください（SNSハンドル） -->
+  <div class="stand-by">■ STAND BY ■</div>
+</div>
+
+<script>
+// ─── テキスト設定 ← ここを変えてください ───
+document.getElementById('streamerName').textContent = 'YOUR NAME';
+document.getElementById('snsHandle').textContent    = '@your_handle';
+
+// ─── Particle canvas ───
+const canvas = document.getElementById('particles');
+const ctx    = canvas.getContext('2d');
+canvas.width  = 1920;
+canvas.height = 1080;
+
+const PARTICLE_COUNT = 30; // ← ここを変えてください（粒子数）
+const particles = Array.from({length:PARTICLE_COUNT},()=>({
+  x: Math.random()*1920,
+  y: Math.random()*1080,
+  r: Math.random()*2+1,
+  vx:(Math.random()-.5)*.6,
+  vy:(Math.random()-.5)*.6,
+  a: Math.random()*.8+.2
+}));
+
+function draw(){
+  ctx.clearRect(0,0,1920,1080);
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,229,255,${p.a})`;
+    ctx.shadowBlur=8;
+    ctx.shadowColor='#00e5ff';
+    ctx.fill();
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>1920) p.vx*=-1;
+    if(p.y<0||p.y>1080) p.vy*=-1;
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>Live – pastel_pop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&family=Noto+Sans+JP:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../themes/pastel_pop.css">
+  <style>
+    /* ============================================================
+       Live – pastel_pop
+       1920×1080px固定 / background: transparent
+    ============================================================ */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+      background: transparent !important;
+    }
+
+    /* ---- Canvasレイヤー（パーティクル） ---- */
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ---- ビネット（四隅 淡いピンク） ---- */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 140% 140% at 50% 50%,
+          transparent 55%,
+          rgba(255,128,171,0.18) 80%,
+          rgba(255,100,150,0.32) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ---- UIレイヤー ---- */
+    .ui {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* ---- 左上: LIVEバッジ + タイマー ---- */
+    .top-left {
+      position: absolute;
+      top: 36px;
+      left: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* LIVEバッジ */
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid rgba(255,128,171,0.5);
+      border-radius: 50px;
+      padding: 10px 22px 10px 16px;
+      box-shadow: 0 4px 20px rgba(255,128,171,0.25);
+    }
+
+    /* 赤ドット点滅 */
+    .live-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ff3060;
+      box-shadow: 0 0 6px #ff3060;
+      flex-shrink: 0;
+      animation: dot-blink 1.4s ease-in-out infinite;
+    }
+
+    @keyframes dot-blink {
+      0%, 100% { opacity: 1;   box-shadow: 0 0 6px #ff3060; }
+      50%       { opacity: 0.2; box-shadow: 0 0 2px #ff3060; }
+    }
+
+    .live-label {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 900;
+      font-size: 20px;
+      color: #ff3060;
+      letter-spacing: 4px;
+    }
+
+    /* 経過時間バッジ */
+    .timer-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(128,216,255,0.5);
+      border-radius: 50px;
+      padding: 8px 20px 8px 16px;
+      box-shadow: 0 3px 14px rgba(128,216,255,0.2);
+      align-self: flex-start;
+    }
+
+    .timer-icon {
+      font-size: 16px;
+    }
+
+    .timer-text {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--accent, #80d8ff);
+      letter-spacing: 2px;
+      min-width: 72px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---- 下部ステータスバー ---- */
+    .status-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 72px;
+      background: rgba(255,255,255,0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 2px solid rgba(255,128,171,0.3);
+      display: flex;
+      align-items: center;
+      padding: 0 48px;
+      gap: 0;
+    }
+
+    /* 左側: ゲームタイトル ← ここを変えてください */
+    .game-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .game-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255,128,171,0.8), rgba(128,216,255,0.8));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .game-label {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 400;
+      font-size: 13px;
+      color: #aaa;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .game-title {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 700;
+      font-size: 26px;
+      color: #444;
+      letter-spacing: 1px;
+      line-height: 1.2;
+    }
+
+    /* 中央区切り */
+    .bar-divider {
+      width: 1px;
+      height: 38px;
+      background: rgba(255,128,171,0.3);
+      margin: 0 40px;
+    }
+
+    /* 右側: 時刻 */
+    .clock-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .clock-icon {
+      font-size: 20px;
+      opacity: 0.6;
+    }
+
+    .clock-text {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      color: var(--main, #ff80ab);
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      min-width: 120px;
+    }
+
+    /* ---- reduced-motion ---- */
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot {
+        animation: none !important;
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- パーティクルCanvas -->
+  <canvas id="particle-canvas" width="1920" height="1080"></canvas>
+
+  <!-- ビネット -->
+  <div class="vignette"></div>
+
+  <!-- UIレイヤー -->
+  <div class="ui">
+
+    <!-- 左上: LIVE + タイマー -->
+    <div class="top-left">
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        <div class="live-label">LIVE</div>
+      </div>
+      <div class="timer-badge">
+        <span class="timer-icon">⏱</span>
+        <span class="timer-text" id="timer">00:00:00</span>
+      </div>
+    </div>
+
+    <!-- 下部ステータスバー -->
+    <div class="status-bar">
+      <div class="game-section">
+        <!-- ↓ ここを変えてください（ゲームアイコン絵文字） -->
+        <div class="game-icon">🎮</div>
+        <div>
+          <div class="game-label">Now Playing</div>
+          <!-- ↓ ここを変えてください（ゲームタイトル） -->
+          <div class="game-title">ゲームタイトル</div>
+        </div>
+      </div>
+
+      <div class="bar-divider"></div>
+
+      <div class="clock-section">
+        <span class="clock-icon">🌸</span>
+        <span class="clock-text" id="clock">00:00</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* ============================================================
+       カウントアップタイマー & 時刻
+    ============================================================ */
+    const timerEl = document.getElementById('timer');
+    const clockEl = document.getElementById('clock');
+    const startTime = Date.now();
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function updateTimer() {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const h = Math.floor(elapsed / 3600);
+      const m = Math.floor((elapsed % 3600) / 60);
+      const s = elapsed % 60;
+      timerEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      clockEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    updateTimer();
+    updateClock();
+    setInterval(updateTimer, 1000);
+    setInterval(updateClock, 1000);
+
+    /* ============================================================
+       Canvasパーティクル（ハート・星 20個、極控えめ）
+    ============================================================ */
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    const W = 1920, H = 1080;
+
+    // reduced-motion チェック
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const SHAPES  = ['heart', 'star'];
+    const COLORS  = ['rgba(255,128,171,', 'rgba(128,216,255,', 'rgba(179,157,219,', 'rgba(255,204,128,'];
+    const COUNT   = 20;
+
+    function randRange(a, b) { return a + Math.random() * (b - a); }
+
+    // パーティクル初期化
+    const particles = Array.from({ length: COUNT }, () => ({
+      x:     randRange(0, W),
+      y:     randRange(0, H),
+      size:  randRange(8, 18),
+      shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      alpha: randRange(0.12, 0.32),
+      vx:    randRange(-0.18, 0.18),
+      vy:    randRange(-0.22, -0.08),
+      rot:   randRange(0, Math.PI * 2),
+      rotV:  randRange(-0.005, 0.005),
+    }));
+
+    function drawHeart(ctx, x, y, size) {
+      const s = size * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y + s * 0.3);
+      ctx.bezierCurveTo(x, y - s * 0.1, x - s, y - s * 0.1, x - s, y + s * 0.3);
+      ctx.bezierCurveTo(x - s, y + s * 0.8, x, y + s * 1.2, x, y + s * 1.4);
+      ctx.bezierCurveTo(x, y + s * 1.2, x + s, y + s * 0.8, x + s, y + s * 0.3);
+      ctx.bezierCurveTo(x + s, y - s * 0.1, x, y - s * 0.1, x, y + s * 0.3);
+      ctx.closePath();
+    }
+
+    function drawStar(ctx, x, y, size) {
+      const r1 = size * 0.5, r2 = size * 0.22;
+      const pts = 5;
+      ctx.beginPath();
+      for (let i = 0; i < pts * 2; i++) {
+        const angle = (Math.PI / pts) * i - Math.PI / 2;
+        const r = i % 2 === 0 ? r1 : r2;
+        const px = x + r * Math.cos(angle);
+        const py = y + r * Math.sin(angle);
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+
+      if (!reducedMotion) {
+        particles.forEach(p => {
+          // 移動
+          p.x   += p.vx;
+          p.y   += p.vy;
+          p.rot += p.rotV;
+
+          // 画面外で折り返し
+          if (p.y < -30)  p.y = H + 20;
+          if (p.x < -30)  p.x = W + 20;
+          if (p.x > W+30) p.x = -20;
+
+          // 描画
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color + p.alpha + ')';
+
+          if (p.shape === 'heart') {
+            drawHeart(ctx, 0, -p.size * 0.3, p.size);
+          } else {
+            drawStar(ctx, 0, 0, p.size);
+          }
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>

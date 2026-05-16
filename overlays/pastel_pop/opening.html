@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>Opening – pastel_pop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&family=Noto+Sans+JP:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../themes/pastel_pop.css">
+  <style>
+    /* ============================================================
+       Opening – pastel_pop
+       1920×1080px固定
+    ============================================================ */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+      background: var(--bg, #fff8fc);
+    }
+
+    /* ---- 背景グラデーション ---- */
+    .bg-gradient {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 900px 600px at 20% 30%, rgba(255,128,171,0.25) 0%, transparent 70%),
+        radial-gradient(ellipse 700px 500px at 80% 70%, rgba(128,216,255,0.25) 0%, transparent 70%),
+        radial-gradient(ellipse 600px 400px at 50% 10%, rgba(255,230,100,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 800px 600px at 10% 90%, rgba(200,128,255,0.15) 0%, transparent 70%),
+        var(--bg, #fff8fc);
+      z-index: 0;
+    }
+
+    /* ---- 虹色ボケ ---- */
+    .rainbow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      z-index: 1;
+      animation: orb-float 8s ease-in-out infinite;
+    }
+    .rainbow-orb:nth-child(1) {
+      width: 500px; height: 500px;
+      top: -100px; left: 200px;
+      background: radial-gradient(circle, #ffb3c6 0%, #80d8ff 50%, #b39ddb 100%);
+      animation-delay: 0s;
+    }
+    .rainbow-orb:nth-child(2) {
+      width: 400px; height: 400px;
+      bottom: -80px; right: 300px;
+      background: radial-gradient(circle, #80d8ff 0%, #ffcc80 50%, #ff80ab 100%);
+      animation-delay: -3s;
+    }
+    .rainbow-orb:nth-child(3) {
+      width: 300px; height: 300px;
+      top: 200px; right: 100px;
+      background: radial-gradient(circle, #e040fb 0%, #80d8ff 60%, #ffb3c6 100%);
+      animation-delay: -5s;
+    }
+
+    @keyframes orb-float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50%       { transform: translateY(-30px) scale(1.05); }
+    }
+
+    /* ---- 浮かぶパーティクル（星・ハート・泡） ---- */
+    .particles {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      opacity: 0;
+      animation: particle-rise var(--dur, 8s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    /* 星 */
+    .particle.star::before {
+      content: '★';
+      font-size: var(--size, 24px);
+      color: var(--color, #ff80ab);
+      text-shadow: 0 0 8px var(--color, #ff80ab);
+      display: block;
+    }
+
+    /* ハート */
+    .particle.heart::before {
+      content: '♥';
+      font-size: var(--size, 22px);
+      color: var(--color, #ff80ab);
+      text-shadow: 0 0 8px var(--color, #ff80ab);
+      display: block;
+    }
+
+    /* 泡 */
+    .particle.bubble {
+      width: var(--size, 20px);
+      height: var(--size, 20px);
+      border-radius: 50%;
+      border: 2px solid rgba(128,216,255,0.7);
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.6), rgba(128,216,255,0.15));
+      box-shadow: inset 0 0 6px rgba(255,255,255,0.4);
+    }
+
+    @keyframes particle-rise {
+      0%   { transform: translateY(100px) rotate(0deg) scale(0.6); opacity: 0; }
+      15%  { opacity: 0.9; }
+      80%  { opacity: 0.6; }
+      100% { transform: translateY(-1200px) rotate(360deg) scale(1.1); opacity: 0; }
+    }
+
+    /* ---- 中央コンテンツ ---- */
+    .center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      z-index: 10;
+    }
+
+    /* 装飾ライン（上） */
+    .deco-line-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+    .deco-dot-row {
+      display: flex;
+      gap: 8px;
+    }
+    .deco-dot-row span {
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--main, #ff80ab);
+      animation: dot-pulse 2s ease-in-out infinite;
+    }
+    .deco-dot-row span:nth-child(2) { animation-delay: 0.2s; background: var(--accent, #80d8ff); }
+    .deco-dot-row span:nth-child(3) { animation-delay: 0.4s; background: #b39ddb; }
+    .deco-dot-row span:nth-child(4) { animation-delay: 0.6s; background: var(--main, #ff80ab); }
+    .deco-dot-row span:nth-child(5) { animation-delay: 0.8s; background: var(--accent, #80d8ff); }
+
+    @keyframes dot-pulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50%       { transform: scale(1.4); opacity: 1; }
+    }
+
+    .wave-line {
+      width: 120px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--main, #ff80ab), transparent);
+      border-radius: 2px;
+      position: relative;
+    }
+
+    /* 配信者名 ← ここを変えてください */
+    .streamer-name {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 900;
+      font-size: 96px;
+      color: #fff;
+      letter-spacing: 4px;
+      text-shadow:
+        0 0 20px rgba(255,128,171,0.9),
+        0 0 40px rgba(255,128,171,0.7),
+        0 0 80px rgba(255,128,171,0.4),
+        2px 3px 0px rgba(255,128,171,0.4);
+      animation: name-glow 3s ease-in-out infinite;
+    }
+
+    @keyframes name-glow {
+      0%, 100% {
+        text-shadow:
+          0 0 20px rgba(255,128,171,0.9),
+          0 0 40px rgba(255,128,171,0.7),
+          0 0 80px rgba(255,128,171,0.4),
+          2px 3px 0px rgba(255,128,171,0.4);
+      }
+      50% {
+        text-shadow:
+          0 0 30px rgba(255,128,171,1),
+          0 0 60px rgba(255,128,171,0.9),
+          0 0 120px rgba(255,128,171,0.6),
+          2px 3px 0px rgba(255,128,171,0.5);
+      }
+    }
+
+    /* サブテキスト */
+    .sub-text {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 700;
+      font-size: 42px;
+      color: var(--main, #ff80ab);
+      letter-spacing: 8px;
+      animation: sub-float 4s ease-in-out infinite;
+    }
+
+    @keyframes sub-float {
+      0%, 100% { transform: translateY(0px); opacity: 1; }
+      50%       { transform: translateY(-6px); opacity: 0.85; }
+    }
+
+    /* 装飾ライン（下） */
+    .deco-wave-svg {
+      width: 500px;
+      height: 20px;
+      margin-top: 8px;
+    }
+
+    /* SNSハンドル（下部） ← ここを変えてください */
+    .sns-bar {
+      position: absolute;
+      bottom: 60px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 48px;
+      z-index: 10;
+    }
+
+    .sns-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255,128,171,0.4);
+      border-radius: 50px;
+      padding: 10px 28px;
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      color: var(--main, #ff80ab);
+      letter-spacing: 1px;
+      animation: badge-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .sns-item:nth-child(2) { animation-delay: 0.1s; }
+    .sns-item:nth-child(3) { animation-delay: 0.2s; }
+
+    @keyframes badge-pop {
+      0%   { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+
+    .sns-icon {
+      font-size: 20px;
+    }
+
+    /* ---- reduced-motion ---- */
+    @media (prefers-reduced-motion: reduce) {
+      .particle,
+      .rainbow-orb,
+      .streamer-name,
+      .sub-text,
+      .deco-dot-row span,
+      .sns-item {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 背景レイヤー -->
+  <div class="bg-gradient"></div>
+
+  <div class="rainbow-orbs" style="position:absolute;inset:0;z-index:1;pointer-events:none;">
+    <div class="rainbow-orb"></div>
+    <div class="rainbow-orb"></div>
+    <div class="rainbow-orb"></div>
+  </div>
+
+  <!-- パーティクル -->
+  <div class="particles" id="particles"></div>
+
+  <!-- 中央コンテンツ -->
+  <div class="center">
+    <div class="deco-line-top">
+      <div class="wave-line"></div>
+      <div class="deco-dot-row">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="wave-line"></div>
+    </div>
+
+    <!-- ↓ ここを変えてください（配信者名） -->
+    <div class="streamer-name">あなたの名前</div>
+
+    <!-- ↓ ここを変えてください（キャッチコピー） -->
+    <div class="sub-text">まもなく始まるよ♡</div>
+
+    <svg class="deco-wave-svg" viewBox="0 0 500 20" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,10 C50,0 100,20 150,10 C200,0 250,20 300,10 C350,0 400,20 450,10 C480,3 495,12 500,10"
+            fill="none" stroke="rgba(255,128,171,0.6)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M0,15 C40,5 90,22 140,13 C190,4 240,22 290,13 C340,4 390,22 440,13 C470,6 490,16 500,14"
+            fill="none" stroke="rgba(128,216,255,0.5)" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- SNSバー -->
+  <div class="sns-bar">
+    <!-- ↓ ここを変えてください（SNSハンドル） -->
+    <div class="sns-item">
+      <span class="sns-icon">🐦</span>
+      <span>@your_twitter</span>
+    </div>
+    <div class="sns-item">
+      <span class="sns-icon">📺</span>
+      <span>your_channel</span>
+    </div>
+    <div class="sns-item">
+      <span class="sns-icon">💬</span>
+      <span>your_discord</span>
+    </div>
+  </div>
+
+  <script>
+    // パーティクル生成
+    const container = document.getElementById('particles');
+
+    const config = [
+      // [type, x%, size, color, delay, dur]
+      ['star',   '5%',  '28px', '#ff80ab', '0s',   '9s'],
+      ['heart',  '12%', '22px', '#ff80ab', '1.2s', '11s'],
+      ['bubble', '20%', '18px', '#80d8ff', '0.5s', '8s'],
+      ['star',   '28%', '20px', '#80d8ff', '2s',   '10s'],
+      ['heart',  '35%', '26px', '#b39ddb', '0.8s', '12s'],
+      ['bubble', '42%', '14px', '#ffcc80', '1.5s', '9s'],
+      ['star',   '50%', '32px', '#ff80ab', '3s',   '11s'],
+      ['heart',  '58%', '20px', '#80d8ff', '0.3s', '8s'],
+      ['bubble', '65%', '22px', '#ff80ab', '2.2s', '10s'],
+      ['star',   '72%', '18px', '#b39ddb', '1s',   '9s'],
+      ['heart',  '80%', '28px', '#ff80ab', '1.8s', '12s'],
+      ['bubble', '88%', '16px', '#80d8ff', '0.6s', '8s'],
+      ['star',   '93%', '24px', '#ffcc80', '2.5s', '10s'],
+      ['heart',  '8%',  '18px', '#80d8ff', '3.5s', '11s'],
+      ['bubble', '18%', '26px', '#ff80ab', '4s',   '9s'],
+      ['star',   '45%', '20px', '#b39ddb', '2.8s', '10s'],
+      ['heart',  '62%', '24px', '#ffcc80', '1.4s', '12s'],
+      ['bubble', '75%', '18px', '#80d8ff', '3.2s', '8s'],
+      ['star',   '84%', '22px', '#ff80ab', '0.9s', '11s'],
+      ['heart',  '96%', '20px', '#b39ddb', '2.1s', '9s'],
+    ];
+
+    config.forEach(([type, x, size, color, delay, dur]) => {
+      const el = document.createElement('div');
+      el.className = `particle ${type}`;
+      el.style.cssText = `
+        --size: ${size};
+        --color: ${color};
+        --delay: ${delay};
+        --dur: ${dur};
+        left: ${x};
+        bottom: -60px;
+      `;
+      container.appendChild(el);
+    });
+  </script>
+</body>
+</html>
