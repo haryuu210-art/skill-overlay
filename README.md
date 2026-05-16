@@ -1,8 +1,8 @@
-# 配信オーバーレイ by 考洋太田（ROURYU）
+# 配信オーバーレイ by ROURYU
 
 ## 利用規約
 
-© 2026 考洋太田（ROURYU）. All rights reserved.
+© 2026 ROURYU. All rights reserved.
 
 ### 許可すること
 - 見本として閲覧すること
