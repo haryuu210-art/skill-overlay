@@ -255,8 +255,7 @@
         <div class="game-icon">🎮</div>
         <div>
           <div class="game-label">Now Playing</div>
-          <!-- ↓ ここを変えてください（ゲームタイトル） -->
-          <div class="game-title">ゲームタイトル</div>
+          <div class="game-title" data-cfg="gameTitle">ゲームタイトル</div>
         </div>
       </div>
 
@@ -271,6 +270,31 @@
   </div>
 
   <script>
+    /* ============================================================
+       ▼▼ 編集ゾーン：あなたの情報に書き換えてください ▼▼
+    ============================================================ */
+    window.OVERLAY_CONFIG = {
+      channelName: "あなたの名前",
+      gameTitle:   "ゲームタイトル",
+      twitter:     "@your_twitter",
+      youtube:     "",
+      twitch:      ""
+    };
+    /* ▲▲ 編集はここまで ▲▲ */
+    (() => {
+      const cfg = (() => {
+        const base = window.OVERLAY_CONFIG || {};
+        const cs = getComputedStyle(document.documentElement);
+        const read = (k) => cs.getPropertyValue('--cfg-' + k).trim().replace(/^["']|["']$/g, '');
+        return new Proxy(base, { get: (t, p) => read(p) || t[p] });
+      })();
+      document.querySelectorAll('[data-cfg]').forEach(el => {
+        const v = (cfg[el.dataset.cfg] ?? '').toString().trim();
+        if (v) el.textContent = v;
+        else (el.closest('[data-cfg-hide]') || el).style.display = 'none';
+      });
+    })();
+
     /* ============================================================
        カウントアップタイマー & 時刻
     ============================================================ */

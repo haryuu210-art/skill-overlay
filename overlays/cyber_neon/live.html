@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1920">
 <title>Live – cyber_neon</title>
+<!-- ▼▼ 編集ゾーン ▼▼ -->
+<script>
+window.OVERLAY_CONFIG = {
+  channelName: "YOUR NAME",
+  gameTitle:   "ゲームタイトル",
+  twitter:     "@your_handle",
+  youtube:     "",
+  twitch:      ""
+};
+</script>
+<!-- ▲▲ 編集はここまで ▲▲ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
@@ -181,7 +192,7 @@ html,body{
 <div class="status-bar glass">
   <div>
     <div class="game-label">NOW PLAYING</div>
-    <div class="game-title" id="gameTitle">ゲームタイトル</div><!-- ← ここを変えてください -->
+    <div class="game-title" id="gameTitle" data-cfg="gameTitle">ゲームタイトル</div>
   </div>
   <div class="status-separator"></div>
   <div class="clock-wrap">
@@ -191,8 +202,20 @@ html,body{
 </div>
 
 <script>
-// ─── ゲームタイトル ← ここを変えてください ───
-document.getElementById('gameTitle').textContent = 'ゲームタイトル';
+// ─── 設定反映 ───
+(() => {
+  const cfg = (() => {
+    const base = window.OVERLAY_CONFIG || {};
+    const cs = getComputedStyle(document.documentElement);
+    const read = (k) => cs.getPropertyValue('--cfg-' + k).trim().replace(/^["']|["']$/g, '');
+    return new Proxy(base, { get: (t, p) => read(p) || t[p] });
+  })();
+  document.querySelectorAll('[data-cfg]').forEach(el => {
+    const v = (cfg[el.dataset.cfg] ?? '').toString().trim();
+    if (v) el.textContent = v;
+    else (el.closest('[data-cfg-hide]') || el).style.display = 'none';
+  });
+})();
 
 // ─── Clock ───
 function updateClock(){

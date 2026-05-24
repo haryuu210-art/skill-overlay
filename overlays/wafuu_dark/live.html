@@ -188,9 +188,6 @@
       color:rgba(240,208,96,.88); align-self:flex-end; padding-bottom:2px;
     }
 
-    /* ── 花びら（極控えめ・20枚） ── */
-    #petalCanvas { position:fixed; inset:0; pointer-events:none; z-index:5; }
-
     /* アクセシビリティ：モーション低減 */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation:none !important; transition:none !important; }
@@ -205,7 +202,6 @@
   <!-- エフェクト -->
   <div class="scanlines"></div>
   <div class="vignette"></div>
-  <canvas id="petalCanvas" width="1920" height="1080"></canvas>
 
   <!-- LIVE バッジ（金ボーダー・漆黒背景・赤ドット点滅） -->
   <div class="live-badge">
@@ -234,7 +230,7 @@
       <div class="sb-accent-l"></div>
       <div class="sb-label">今日の配信</div><!-- ← ここを変えてください（ラベル） -->
       <div class="sb-sep"></div>
-      <div class="sb-value" id="gameTitle">GAME TITLE</div><!-- ← ここを変えてください（タイトル） -->
+      <div class="sb-value" id="gameTitle" data-cfg="gameTitle">GAME TITLE</div>
     </div>
     <div class="sb-accent-gold"></div>
     <div class="sb-space"></div>
@@ -249,8 +245,29 @@
   </div>
 
   <script>
-  /* ゲームタイトル ← ここを変えてください */
-  document.getElementById('gameTitle').textContent = 'GAME TITLE';
+  /* ▼▼ 編集ゾーン ▼▼ */
+  window.OVERLAY_CONFIG = {
+    channelName:   "配信者名",
+    channelNameEn: "",
+    gameTitle:     "GAME TITLE",
+    twitter:       "@SNSアカウント名",
+    youtube:       "",
+    twitch:        ""
+  };
+  /* ▲▲ 編集はここまで ▲▲ */
+  (() => {
+    const cfg = (() => {
+      const base = window.OVERLAY_CONFIG || {};
+      const cs = getComputedStyle(document.documentElement);
+      const read = (k) => cs.getPropertyValue('--cfg-' + k).trim().replace(/^["']|["']$/g, '');
+      return new Proxy(base, { get: (t, p) => read(p) || t[p] });
+    })();
+    document.querySelectorAll('[data-cfg]').forEach(el => {
+      const v = (cfg[el.dataset.cfg] ?? '').toString().trim();
+      if (v) el.textContent = v;
+      else (el.closest('[data-cfg-hide]') || el).style.display = 'none';
+    });
+  })();
 
   /* カウントアップタイマー & 時刻更新 */
   const start = Date.now();
@@ -267,67 +284,6 @@
   tick();
   setInterval(tick, 1000);
 
-  /* 桜の花びら（極控えめ・20枚） */
-  (function(){
-    const canvas = document.getElementById('petalCanvas');
-    const ctx    = canvas.getContext('2d');
-    const W = 1920, H = 1080;
-    const COUNT = 20; /* ← ここを変えてください（花びら枚数） */
-    let windBase = .36, windGust = 0, windTarget = 0, gustTimer = 0;
-    function rr(a, b){ return a + Math.random() * (b - a); }
-    function newPetal(init){
-      return {
-        x:     init ? rr(-60, W + 60) : rr(-40, -5),
-        y:     init ? rr(-100, H)      : rr(-60, -5),
-        vx:    rr(-.10, .10),
-        vy:    rr(.20, .80),
-        size:  rr(4, 10),
-        rot:   rr(0, Math.PI * 2),
-        rotV:  rr(-.016, .016),
-        swing: rr(0, Math.PI * 2),
-        swingS:rr(.007, .017),
-        alpha: rr(.16, .46),
-      };
-    }
-    const petals = Array.from({length: COUNT}, () => newPetal(true));
-    function drawPetal(cx, cy, size, angle, alpha){
-      ctx.save();
-      ctx.translate(cx, cy); ctx.rotate(angle); ctx.globalAlpha = alpha;
-      const s = size;
-      ctx.beginPath();
-      ctx.moveTo(0, -s * .50);
-      ctx.bezierCurveTo( s * .62, -s * .50,  s * .72,  s * .32, 0,  s * .52);
-      ctx.bezierCurveTo(-s * .72,  s * .32, -s * .62, -s * .50, 0, -s * .50);
-      ctx.closePath();
-      const g = ctx.createRadialGradient(0, -s * .08, 0, 0, 0, s * .62);
-      g.addColorStop(0,   'rgba(255,212,222,.94)');
-      g.addColorStop(.40, 'rgba(248,175,195,.80)');
-      g.addColorStop(.80, 'rgba(225,125,155,.36)');
-      g.addColorStop(1,   'rgba(200,90,130,.04)');
-      ctx.fillStyle = g; ctx.fill();
-      ctx.restore();
-    }
-    function animate(){
-      gustTimer--;
-      if(gustTimer <= 0){ windTarget = (Math.random() - .28) * 1.4; gustTimer = rr(160, 420); }
-      windGust += (windTarget - windGust) * .015;
-      const tw = windBase + windGust;
-      ctx.clearRect(0, 0, W, H);
-      petals.forEach(p => {
-        p.swing += p.swingS;
-        const alt = Math.max(0, 1 - p.y / H);
-        p.x += p.vx + Math.sin(p.swing) * .62 + tw * (.38 + alt * .65);
-        p.y += p.vy;
-        p.rot += p.rotV;
-        if(p.y > H + 30 || p.x > W + 50) Object.assign(p, newPetal(false));
-        if(p.x < -50) p.x = W + 20;
-        const a = p.alpha * Math.min(1, p.y / 70) * Math.min(1, (H - p.y) / 100);
-        if(a > .01) drawPetal(p.x, p.y, p.size, p.rot, a);
-      });
-      requestAnimationFrame(animate);
-    }
-    animate();
-  })();
   </script>
 </body>
 </html>

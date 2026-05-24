@@ -302,8 +302,7 @@
       <div class="wave-line"></div>
     </div>
 
-    <!-- ↓ ここを変えてください（配信者名） -->
-    <div class="streamer-name">あなたの名前</div>
+    <div class="streamer-name" data-cfg="channelName">あなたの名前</div>
 
     <!-- ↓ ここを変えてください（キャッチコピー） -->
     <div class="sub-text">まもなく始まるよ♡</div>
@@ -318,22 +317,44 @@
 
   <!-- SNSバー -->
   <div class="sns-bar">
-    <!-- ↓ ここを変えてください（SNSハンドル） -->
-    <div class="sns-item">
+    <div class="sns-item" data-cfg-hide>
       <span class="sns-icon">🐦</span>
-      <span>@your_twitter</span>
+      <span data-cfg="twitter">@your_twitter</span>
     </div>
-    <div class="sns-item">
+    <div class="sns-item" data-cfg-hide>
       <span class="sns-icon">📺</span>
-      <span>your_channel</span>
+      <span data-cfg="youtube">your_channel</span>
     </div>
-    <div class="sns-item">
-      <span class="sns-icon">💬</span>
-      <span>your_discord</span>
+    <div class="sns-item" data-cfg-hide>
+      <span class="sns-icon">🎮</span>
+      <span data-cfg="twitch">your_twitch</span>
     </div>
   </div>
 
   <script>
+    // ▼▼ 編集ゾーン ▼▼
+    window.OVERLAY_CONFIG = {
+      channelName: "あなたの名前",
+      gameTitle:   "",
+      twitter:     "@your_twitter",
+      youtube:     "your_channel",
+      twitch:      ""
+    };
+    // ▲▲ 編集はここまで ▲▲
+    (() => {
+      const cfg = (() => {
+        const base = window.OVERLAY_CONFIG || {};
+        const cs = getComputedStyle(document.documentElement);
+        const read = (k) => cs.getPropertyValue('--cfg-' + k).trim().replace(/^["']|["']$/g, '');
+        return new Proxy(base, { get: (t, p) => read(p) || t[p] });
+      })();
+      document.querySelectorAll('[data-cfg]').forEach(el => {
+        const v = (cfg[el.dataset.cfg] ?? '').toString().trim();
+        if (v) el.textContent = v;
+        else (el.closest('[data-cfg-hide]') || el).style.display = 'none';
+      });
+    })();
+
     // パーティクル生成
     const container = document.getElementById('particles');
 

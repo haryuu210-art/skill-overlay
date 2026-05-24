@@ -9,11 +9,13 @@
   <link rel="stylesheet" href="../themes/wafuu.css">
   <style>
     *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-    html, body {
+    html { overflow:hidden; background:#000; }
+    body {
       width:1920px; height:1080px; overflow:hidden;
       font-family:var(--font-gothic);
       background:var(--depth-near);
       color:var(--text-main);
+      transform-origin:0 0;
     }
 
     /* ══════════════════════════════════════
@@ -424,8 +426,8 @@
         <div class="o-dia s"></div><div class="o-dia"></div><div class="o-dia s"></div>
         <div class="o-line r"></div>
       </div>
-      <div class="streamer-name">配信者名</div><!-- ← ここを変えてください -->
-      <div class="streamer-name-en">Streamer Name</div><!-- ← ここを変えてください -->
+      <div class="streamer-name" data-cfg="channelName">配信者名</div>
+      <div class="streamer-name-en" data-cfg="channelNameEn" data-cfg-hide>Streamer Name</div>
       <div class="ornament" style="margin-bottom:32px;">
         <div class="o-line l"></div>
         <div class="o-dia s"></div><div class="o-dia"></div><div class="o-dia s"></div>
@@ -440,11 +442,48 @@
 
   <!-- SNS（下部） -->
   <div class="sns-block">
-    <div class="sns-row"><div class="sns-icon"></div>@SNSアカウント名</div><!-- ← ここを変えてください -->
-    <div class="sns-row"><div class="sns-icon"></div>配信チャンネルURL</div><!-- ← ここを変えてください -->
+    <div class="sns-row" data-cfg-hide><div class="sns-icon"></div><span data-cfg="twitter">@SNSアカウント名</span></div>
+    <div class="sns-row" data-cfg-hide><div class="sns-icon"></div><span data-cfg="youtube">YouTube: your_channel</span></div>
+    <div class="sns-row" data-cfg-hide><div class="sns-icon"></div><span data-cfg="twitch">Twitch: your_twitch</span></div>
   </div>
 
   <script>
+  /* ══════════════════════════════════════
+     ▼▼ 編集ゾーン：あなたの情報に書き換えてください ▼▼
+  ══════════════════════════════════════ */
+  window.OVERLAY_CONFIG = {
+    channelName:   "配信者名",          // 配信者名（日本語）
+    channelNameEn: "",                   // 配信者名（英語表記。不要なら空欄）
+    gameTitle:     "",
+    twitter:       "@SNSアカウント名",
+    youtube:       "",                   // 例: "YouTube: your_channel"
+    twitch:        ""                    // 例: "Twitch: your_twitch"
+  };
+  /* ▲▲ 編集はここまで ▲▲ */
+  (() => {
+    const cfg = (() => {
+      const base = window.OVERLAY_CONFIG || {};
+      const cs = getComputedStyle(document.documentElement);
+      const read = (k) => cs.getPropertyValue('--cfg-' + k).trim().replace(/^["']|["']$/g, '');
+      return new Proxy(base, { get: (t, p) => read(p) || t[p] });
+    })();
+    document.querySelectorAll('[data-cfg]').forEach(el => {
+      const v = (cfg[el.dataset.cfg] ?? '').toString().trim();
+      if (v) el.textContent = v;
+      else if (el.hasAttribute('data-cfg-hide')) el.style.display = 'none';
+      else (el.closest('[data-cfg-hide]') || el).style.display = 'none';
+    });
+  })();
+
+  /* プレビュー時の自動フィット（OBSではscale=1で実害なし） */
+  (() => {
+    const fit = () => {
+      const s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+      document.body.style.transform = `scale(${s})`;
+    };
+    addEventListener('resize', fit); fit();
+  })();
+
   /* ══════════════════════════════════════
      鬼火オーブ（和風：紅・琥珀）
   ══════════════════════════════════════ */

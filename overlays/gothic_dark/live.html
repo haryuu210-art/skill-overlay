@@ -264,7 +264,7 @@
     <div class="status-left">
       <div class="diamond-deco small"></div>
       <div class="diamond-deco"></div>
-      <div class="game-title" id="game-title">GameTitle</div>  <!-- ← ここを変えてください（ゲームタイトル） -->
+      <div class="game-title" id="game-title" data-cfg="gameTitle">GameTitle</div>
       <div class="diamond-deco small"></div>
     </div>
     <div class="status-sep"></div>
@@ -277,6 +277,28 @@
 </div>
 
 <script>
+// ▼▼ 編集ゾーン ▼▼
+window.OVERLAY_CONFIG = {
+  channelName: "YourName",
+  gameTitle:   "GameTitle",
+  twitter:     "@YourTwitter",
+  youtube:     "YourChannel",
+  twitch:      "YourTwitch"
+};
+// ▲▲ 編集はここまで ▲▲
+(() => {
+  const cfg = (() => {
+    const base = window.OVERLAY_CONFIG || {};
+    const cs = getComputedStyle(document.documentElement);
+    const read = (k) => cs.getPropertyValue('--cfg-' + k).trim().replace(/^["']|["']$/g, '');
+    return new Proxy(base, { get: (t, p) => read(p) || t[p] });
+  })();
+  document.querySelectorAll('[data-cfg]').forEach(el => {
+    const v = (cfg[el.dataset.cfg] ?? '').toString().trim();
+    if (v) el.textContent = v;
+    else (el.closest('[data-cfg-hide]') || el).style.display = 'none';
+  });
+})();
 (function() {
   'use strict';
 

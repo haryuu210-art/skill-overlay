@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>BRB – gothic_dark</title>
+<!-- ▼▼ 編集ゾーン（ここだけ書き換えればOK） ▼▼ -->
+<script>
+window.OVERLAY_CONFIG = {
+  channelName: "YOUR NAME",
+  twitter:     "@your_handle",
+  youtube:     "",
+  twitch:      ""
+};
+</script>
+<!-- ▲▲ 編集はここまで ▲▲ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300&family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="../themes/gothic_dark.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:1920px;height:1080px;overflow:hidden;
+  font-family:'Noto Sans JP',sans-serif;
+  background:var(--bg);color:var(--text-main);
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}
+}
+.bg-base{position:fixed;inset:0;background:var(--gradient-bg);}
+.bg-glow{
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 50% 55% at 50% 50%, rgba(206,147,216,.10) 0%, transparent 65%),
+    radial-gradient(ellipse 30% 35% at 20% 80%, rgba(244,143,177,.12) 0%, transparent 55%);
+}
+/* 装飾的な蔦模様（疑似） */
+.vine-tl,.vine-br{position:fixed;pointer-events:none;}
+.vine-tl{top:0;left:0;width:200px;height:200px;
+  background:radial-gradient(ellipse at top left,rgba(206,147,216,.15) 0%,transparent 70%);}
+.vine-br{bottom:0;right:0;width:200px;height:200px;
+  background:radial-gradient(ellipse at bottom right,rgba(244,143,177,.12) 0%,transparent 70%);}
+
+/* ── 中央コンテンツ ── */
+.center-block{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-55%);
+  display:flex;flex-direction:column;align-items:center;gap:36px;
+}
+/* スピナー */
+.ring-outer{width:120px;height:120px;position:relative;}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(206,147,216,.20);}
+.ring-spin{
+  position:absolute;inset:6px;border-radius:50%;
+  border:2px solid transparent;
+  border-top-color:var(--color-main);
+  border-right-color:rgba(206,147,216,.4);
+  animation:spinRing 3s linear infinite;
+}
+.ring-spin2{
+  position:absolute;inset:16px;border-radius:50%;
+  border:2px solid transparent;
+  border-bottom-color:var(--color-accent);
+  border-left-color:rgba(244,143,177,.35);
+  animation:spinRing 5s linear infinite reverse;
+}
+@keyframes spinRing{to{transform:rotate(360deg);}}
+.ring-icon{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:38px;
+  animation:breathe 4s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{transform:scale(1);}50%{transform:scale(1.10);}}
+
+/* テキスト */
+.brb-main{
+  font-family:'Cormorant Garamond',serif;
+  font-size:72px;font-weight:600;letter-spacing:.12em;
+  color:var(--text-main);
+  text-shadow:0 0 30px var(--glow),0 0 60px rgba(206,147,216,.25);
+  animation:fadeIn .9s cubic-bezier(.4,0,.2,1) both;
+}
+.brb-sub{
+  font-size:18px;letter-spacing:.4em;
+  color:var(--text-sub);
+  animation:fadeIn .9s cubic-bezier(.4,0,.2,1) .25s both;
+}
+.dot-loader{
+  display:flex;gap:12px;
+  animation:fadeIn .9s cubic-bezier(.4,0,.2,1) .5s both;
+}
+.dot-loader span{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--color-main);
+  animation:dotBounce 1.6s ease-in-out infinite;
+}
+.dot-loader span:nth-child(2){animation-delay:.2s;background:var(--color-accent);}
+.dot-loader span:nth-child(3){animation-delay:.4s;background:var(--color-gold);}
+@keyframes dotBounce{
+  0%,80%,100%{transform:scale(.7);opacity:.5;}
+  40%{transform:scale(1.25);opacity:1;}
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(14px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* 枠線（上下） */
+.edge-top,.edge-bottom{position:fixed;left:0;right:0;height:1px;}
+.edge-top{top:0;background:linear-gradient(90deg,transparent 0%,rgba(206,147,216,0) 8%,rgba(206,147,216,.45) 30%,rgba(206,147,216,.6) 50%,rgba(206,147,216,.45) 70%,rgba(206,147,216,0) 92%,transparent 100%);}
+.edge-bottom{bottom:0;background:linear-gradient(90deg,transparent 0%,rgba(244,143,177,0) 8%,rgba(244,143,177,.35) 30%,rgba(244,143,177,.5) 50%,rgba(244,143,177,.35) 70%,rgba(244,143,177,0) 92%,transparent 100%);}
+
+/* 名前（左下） */
+.name-tag{
+  position:absolute;bottom:40px;left:48px;
+  display:flex;align-items:center;gap:12px;
+}
+.name-bar{width:2px;height:40px;background:var(--gradient-main);border-radius:2px;}
+.name-texts{display:flex;flex-direction:column;gap:2px;}
+.name-label{font-size:9px;letter-spacing:.5em;color:var(--text-sub);text-transform:uppercase;}
+.name-value{
+  font-family:'Cormorant Garamond',serif;
+  font-size:24px;font-weight:600;letter-spacing:.08em;
+  color:var(--text-main);
+}
+</style>
+</head>
+<body>
+<div class="bg-base"></div>
+<div class="bg-glow"></div>
+<div class="vine-tl"></div>
+<div class="vine-br"></div>
+<div class="edge-top"></div>
+<div class="edge-bottom"></div>
+
+<div class="center-block">
+  <div class="ring-outer">
+    <div class="ring"></div>
+    <div class="ring-spin"></div>
+    <div class="ring-spin2"></div>
+    <div class="ring-icon">🌙</div>
+  </div>
+  <div class="brb-main">Be Right Back</div>
+  <div class="brb-sub">少しだけ待っていてね</div>
+  <div class="dot-loader"><span></span><span></span><span></span></div>
+</div>
+
+<div class="name-tag">
+  <div class="name-bar"></div>
+  <div class="name-texts">
+    <div class="name-label">Streamer</div>
+    <div class="name-value" id="streamerName" data-cfg="channelName">YOUR NAME</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const cfg = window.OVERLAY_CONFIG || {};
+  const cs  = getComputedStyle(document.documentElement);
+  const readCss = (k) => cs.getPropertyValue('--cfg-' + k).trim().replace(/^["']|["']$/g,'');
+  document.querySelectorAll('[data-cfg]').forEach(el => {
+    const k = el.dataset.cfg;
+    const v = (readCss(k) || cfg[k] || '').toString().trim();
+    if (v) el.textContent = v;
+  });
+})();
+</script>
+</body>
+</html>

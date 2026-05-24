@@ -165,13 +165,35 @@
   <div class="bottom-bar">
     <div class="bottom-line"></div>
     <div class="bottom-inner">
-      <!-- ← ここを変えてください：ゲームタイトル -->
-      <span class="game-title">Game Title</span>
+      <span class="game-title" data-cfg="gameTitle">Game Title</span>
       <span class="clock" id="clock">00:00</span>
     </div>
   </div>
 
   <script>
+    // ▼▼ 編集ゾーン ▼▼
+    window.OVERLAY_CONFIG = {
+      channelName: "YourName",
+      gameTitle:   "Game Title",
+      twitter:     "@yourhandle",
+      youtube:     "",
+      twitch:      "twitch.tv/yourname"
+    };
+    // ▲▲ 編集はここまで ▲▲
+    (() => {
+      const cfg = (() => {
+        const base = window.OVERLAY_CONFIG || {};
+        const cs = getComputedStyle(document.documentElement);
+        const read = (k) => cs.getPropertyValue('--cfg-' + k).trim().replace(/^["']|["']$/g, '');
+        return new Proxy(base, { get: (t, p) => read(p) || t[p] });
+      })();
+      document.querySelectorAll('[data-cfg]').forEach(el => {
+        const v = (cfg[el.dataset.cfg] ?? '').toString().trim();
+        if (v) el.textContent = v;
+        else (el.closest('[data-cfg-hide]') || el).style.display = 'none';
+      });
+    })();
+
     // ── カウントアップタイマー ──
     const startTime = Date.now();
     const elapsedEl = document.getElementById('elapsed');

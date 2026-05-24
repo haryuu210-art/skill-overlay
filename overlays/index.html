@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stream Overlay — ROURYU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: #0f1a10;
+      color: #e8f5ea;
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid rgba(76,175,125,0.20);
+      padding: 32px 48px;
+    }
+    .logo {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-size: 22px; font-weight: 900;
+      letter-spacing: 0.08em; color: #4caf7d;
+    }
+    .logo span { color: #f9c7d5; }
+    .header-sub {
+      font-size: 11px; letter-spacing: 0.3em;
+      color: #4a7a5a; text-transform: uppercase; margin-top: 4px;
+    }
+    .hero {
+      text-align: center; padding: 72px 48px 56px;
+      border-bottom: 1px solid rgba(76,175,125,0.10);
+    }
+    .hero-label {
+      font-size: 11px; letter-spacing: 0.5em;
+      color: #4caf7d; text-transform: uppercase; margin-bottom: 16px;
+    }
+    .hero-title {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-size: 48px; font-weight: 900;
+      line-height: 1.2; letter-spacing: 0.04em; margin-bottom: 16px;
+    }
+    .hero-title span { color: #4caf7d; }
+    .hero-desc { font-size: 15px; color: #6a9a7a; letter-spacing: 0.1em; line-height: 1.8; }
+
+    .grid-section { max-width: 1400px; margin: 0 auto; padding: 64px 48px; }
+    .section-label {
+      font-size: 11px; letter-spacing: 0.4em;
+      color: #4a7a5a; text-transform: uppercase; margin-bottom: 32px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: rgba(76,175,125,0.15); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 32px; }
+
+    .card {
+      background: #131f14;
+      border: 1px solid rgba(76,175,125,0.15);
+      border-radius: 12px; overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    .card:hover {
+      border-color: rgba(76,175,125,0.40);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(76,175,125,0.10);
+    }
+
+    /* タブ */
+    .tab-bar {
+      display: flex; border-bottom: 1px solid rgba(76,175,125,0.15);
+    }
+    .tab-btn {
+      flex: 1; padding: 10px 0;
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: #4a7a5a; background: none; border: none; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { color: #4caf7d; background: rgba(76,175,125,0.08); }
+    .tab-btn:hover { color: #4caf7d; }
+
+    /* プレビュー */
+    .card-thumb {
+      width: 100%; position: relative; overflow: hidden; background: #0a1a0c;
+    }
+    .card-thumb iframe {
+      width: 1920px; height: 1080px;
+      border: none; pointer-events: none; transform-origin: top left;
+    }
+    .thumb-pane { display: none; }
+    .thumb-pane.active { display: block; }
+
+    .card-body { padding: 20px 24px 24px; }
+    .card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tag {
+      font-size: 10px; letter-spacing: 0.2em; color: #4caf7d; text-transform: uppercase;
+      background: rgba(76,175,125,0.10); border: 1px solid rgba(76,175,125,0.20);
+      padding: 3px 10px; border-radius: 100px;
+    }
+    .tag.pink { color: #f9c7d5; background: rgba(249,199,213,0.08); border-color: rgba(249,199,213,0.20); }
+    .tag.blue { color: #7dcfff; background: rgba(125,207,255,0.08); border-color: rgba(125,207,255,0.20); }
+    .tag.dark { color: #aaa; background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); }
+    .card-title {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-size: 22px; font-weight: 900; letter-spacing: 0.06em; margin-bottom: 8px;
+    }
+    .card-desc { font-size: 13px; color: #6a9a7a; line-height: 1.7; }
+
+    footer {
+      border-top: 1px solid rgba(76,175,125,0.12);
+      padding: 32px 48px; text-align: center;
+      font-size: 12px; letter-spacing: 0.2em; color: #3a5a42;
+    }
+  </style>
+  <script>
+    function scaleFrames() {
+      document.querySelectorAll('.card-thumb').forEach(wrap => {
+        const scale = wrap.clientWidth / 1920;
+        wrap.style.height = (1080 * scale) + 'px';
+        wrap.querySelectorAll('iframe').forEach(f => f.style.transform = `scale(${scale})`);
+      });
+    }
+    window.addEventListener('load', scaleFrames);
+    window.addEventListener('resize', scaleFrames);
+
+    function switchTab(btn, cardId, paneId) {
+      const card = document.getElementById(cardId);
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.thumb-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(paneId).classList.add('active');
+      scaleFrames();
+    }
+  </script>
+</head>
+<body>
+
+<header>
+  <div class="logo">ROURYU<span>.art</span></div>
+  <div class="header-sub">Stream Overlay — Claude Code で制作</div>
+</header>
+
+<section class="hero">
+  <div class="hero-label">OBS / Streamlabs 対応</div>
+  <h1 class="hero-title">配信を、<span>もっと美しく。</span></h1>
+  <p class="hero-desc">
+    これは Claude Code を使って試しに作ってみた配信オーバーレイです。<br>
+    AIと一緒にデザイン・コーディングを行い制作しました。<br>
+    1920×1080 対応 · OBS / Streamlabs ブラウザソース対応
+  </p>
+</section>
+
+<main class="grid-section">
+  <div class="section-label">テーマ一覧</div>
+  <div class="grid">
+
+    <!-- Natural Spring -->
+    <div class="card" id="card-natural">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab(this,'card-natural','natural-opening')">Opening</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-natural','natural-ending')">Ending</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-natural','natural-brb')">BRB</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-natural','natural-live')">Live</button>
+      </div>
+      <div class="card-thumb">
+        <div class="thumb-pane active" id="natural-opening"><iframe src="natural_spring/natural_spring/opening.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="natural-ending"><iframe src="natural_spring/natural_spring/ending.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="natural-brb"><iframe src="natural_spring/natural_spring/brb.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="natural-live"><iframe src="natural_spring/natural_spring/live.html" scrolling="no"></iframe></div>
+      </div>
+      <div class="card-body">
+        <div class="card-tags"><span class="tag">ナチュラル</span><span class="tag pink">春</span><span class="tag">明るめ</span></div>
+        <div class="card-title">Natural Spring</div>
+        <div class="card-desc">淡いミントグリーンと桜ピンクが織りなす、やわらかい春の世界観。葉と花びらがゆっくり舞うアニメーション。</div>
+      </div>
+    </div>
+
+    <!-- Cyber Neon -->
+    <div class="card" id="card-cyber">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab(this,'card-cyber','cyber-opening')">Opening</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-cyber','cyber-ending')">Ending</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-cyber','cyber-live')">Live</button>
+      </div>
+      <div class="card-thumb">
+        <div class="thumb-pane active" id="cyber-opening"><iframe src="cyber_neon/opening.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="cyber-ending"><iframe src="cyber_neon/ending.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="cyber-live"><iframe src="cyber_neon/live.html" scrolling="no"></iframe></div>
+      </div>
+      <div class="card-body">
+        <div class="card-tags"><span class="tag blue">サイバー</span><span class="tag blue">ネオン</span><span class="tag">暗め</span></div>
+        <div class="card-title">Cyber Neon</div>
+        <div class="card-desc">鮮やかなネオンカラーと近未来的なデザインが融合したサイバーパンク風テーマ。ゲーム配信にぴったり。</div>
+      </div>
+    </div>
+
+    <!-- Gothic Dark -->
+    <div class="card" id="card-gothic">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab(this,'card-gothic','gothic-opening')">Opening</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-gothic','gothic-ending')">Ending</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-gothic','gothic-live')">Live</button>
+      </div>
+      <div class="card-thumb">
+        <div class="thumb-pane active" id="gothic-opening"><iframe src="gothic_dark/opening.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="gothic-ending"><iframe src="gothic_dark/ending.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="gothic-live"><iframe src="gothic_dark/live.html" scrolling="no"></iframe></div>
+      </div>
+      <div class="card-body">
+        <div class="card-tags"><span class="tag dark">ゴシック</span><span class="tag dark">ダーク</span></div>
+        <div class="card-title">Gothic Dark</div>
+        <div class="card-desc">重厚感あるダークカラーとゴシック的な装飾が特徴。ホラー・ダーク系の配信にマッチするテーマ。</div>
+      </div>
+    </div>
+
+    <!-- Mono Simple -->
+    <div class="card" id="card-mono">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab(this,'card-mono','mono-opening')">Opening</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-mono','mono-ending')">Ending</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-mono','mono-live')">Live</button>
+      </div>
+      <div class="card-thumb">
+        <div class="thumb-pane active" id="mono-opening"><iframe src="mono_simple/opening.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="mono-ending"><iframe src="mono_simple/ending.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="mono-live"><iframe src="mono_simple/live.html" scrolling="no"></iframe></div>
+      </div>
+      <div class="card-body">
+        <div class="card-tags"><span class="tag dark">モノクロ</span><span class="tag dark">シンプル</span></div>
+        <div class="card-title">Mono Simple</div>
+        <div class="card-desc">白黒のシンプルなデザインで、どんな配信スタイルにも馴染むミニマルなテーマ。</div>
+      </div>
+    </div>
+
+    <!-- Pastel Pop -->
+    <div class="card" id="card-pastel">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab(this,'card-pastel','pastel-opening')">Opening</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-pastel','pastel-ending')">Ending</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-pastel','pastel-live')">Live</button>
+      </div>
+      <div class="card-thumb">
+        <div class="thumb-pane active" id="pastel-opening"><iframe src="pastel_pop/opening.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="pastel-ending"><iframe src="pastel_pop/ending.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="pastel-live"><iframe src="pastel_pop/live.html" scrolling="no"></iframe></div>
+      </div>
+      <div class="card-body">
+        <div class="card-tags"><span class="tag pink">パステル</span><span class="tag pink">ポップ</span><span class="tag">明るめ</span></div>
+        <div class="card-title">Pastel Pop</div>
+        <div class="card-desc">やさしいパステルカラーとポップなデザインが可愛らしいテーマ。雑談・Vtuber配信にぴったり。</div>
+      </div>
+    </div>
+
+    <!-- Wafuu Dark -->
+    <div class="card" id="card-wafuu">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab(this,'card-wafuu','wafuu-opening')">Opening</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-wafuu','wafuu-ending')">Ending</button>
+        <button class="tab-btn" onclick="switchTab(this,'card-wafuu','wafuu-live')">Live</button>
+      </div>
+      <div class="card-thumb">
+        <div class="thumb-pane active" id="wafuu-opening"><iframe src="wafuu_dark/opening.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="wafuu-ending"><iframe src="wafuu_dark/ending.html" scrolling="no"></iframe></div>
+        <div class="thumb-pane" id="wafuu-live"><iframe src="wafuu_dark/live.html" scrolling="no"></iframe></div>
+      </div>
+      <div class="card-body">
+        <div class="card-tags"><span class="tag">和風</span><span class="tag dark">ダーク</span></div>
+        <div class="card-title">Wafuu Dark</div>
+        <div class="card-desc">日本の伝統美を現代風にアレンジした和風ダークテーマ。時代劇・和ゲー配信によく合う。</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  © 2026 ROURYU · Claude Code で制作 · OBS / Streamlabs 対応 · 1920×1080
+</footer>
+
+</body>
+</html>

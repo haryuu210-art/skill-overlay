@@ -141,16 +141,51 @@
   <div class="line-bottom"></div>
 
   <div class="stage">
-    <!-- ← ここを変えてください：配信者名 -->
-    <h1 class="streamer-name">YourName</h1>
+    <h1 class="streamer-name" data-cfg="channelName">YourName</h1>
 
     <div class="divider"></div>
 
     <p class="label-soon">Starting Soon</p>
   </div>
 
-  <!-- ← ここを変えてください：SNSハンドル -->
-  <p class="sns-handle">@yourhandle &nbsp;/&nbsp; twitch.tv/yourname</p>
+  <p class="sns-handle">
+    <span data-cfg="twitter" data-cfg-hide-sep>@yourhandle</span>
+    <span data-sep>&nbsp;/&nbsp;</span>
+    <span data-cfg="youtube" data-cfg-hide-sep>youtube: YourChannel</span>
+    <span data-sep>&nbsp;/&nbsp;</span>
+    <span data-cfg="twitch" data-cfg-hide-sep>twitch.tv/yourname</span>
+  </p>
 
+  <script>
+    // ▼▼ 編集ゾーン ▼▼
+    window.OVERLAY_CONFIG = {
+      channelName: "YourName",
+      gameTitle:   "",
+      twitter:     "@yourhandle",
+      youtube:     "",
+      twitch:      "twitch.tv/yourname"
+    };
+    // ▲▲ 編集はここまで ▲▲
+    (() => {
+      const cfg = (() => {
+        const base = window.OVERLAY_CONFIG || {};
+        const cs = getComputedStyle(document.documentElement);
+        const read = (k) => cs.getPropertyValue('--cfg-' + k).trim().replace(/^["']|["']$/g, '');
+        return new Proxy(base, { get: (t, p) => read(p) || t[p] });
+      })();
+      document.querySelectorAll('[data-cfg]').forEach(el => {
+        const v = (cfg[el.dataset.cfg] ?? '').toString().trim();
+        if (v) el.textContent = v;
+        else {
+          if (el.hasAttribute('data-cfg-hide-sep')) el.style.display = 'none';
+          else (el.closest('[data-cfg-hide]') || el).style.display = 'none';
+        }
+      });
+      document.querySelectorAll('[data-sep]').forEach(sep => {
+        const p = sep.previousElementSibling, n = sep.nextElementSibling;
+        if (!p || !n || p.style.display === 'none' || n.style.display === 'none') sep.style.display = 'none';
+      });
+    })();
+  </script>
 </body>
 </html>

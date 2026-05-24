@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1920">
 <title>Ending – cyber_neon</title>
+<!-- ▼▼ 編集ゾーン ▼▼ -->
+<script>
+window.OVERLAY_CONFIG = {
+  channelName: "YOUR NAME",
+  gameTitle:   "次回のゲームタイトル / 配信内容",
+  twitter:     "@your_handle",
+  youtube:     "@your_channel",
+  twitch:      "twitch.tv/your_name"
+};
+</script>
+<!-- ▲▲ 編集はここまで ▲▲ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
@@ -217,17 +228,17 @@ html,body{
 
   <!-- ─── SNSカード ← ここを変えてください ─── -->
   <div class="sns-list">
-    <div class="sns-card">
+    <div class="sns-card" data-cfg-hide>
       <div class="platform">TWITTER / X</div>
-      <div class="handle">@your_handle</div><!-- ← ここを変えてください -->
+      <div class="handle" data-cfg="twitter">@your_handle</div>
     </div>
-    <div class="sns-card">
+    <div class="sns-card" data-cfg-hide>
       <div class="platform">YOUTUBE</div>
-      <div class="handle">@your_channel</div><!-- ← ここを変えてください -->
+      <div class="handle" data-cfg="youtube">@your_channel</div>
     </div>
-    <div class="sns-card">
-      <div class="platform">DISCORD</div>
-      <div class="handle">discord.gg/xxxx</div><!-- ← ここを変えてください -->
+    <div class="sns-card" data-cfg-hide>
+      <div class="platform">TWITCH</div>
+      <div class="handle" data-cfg="twitch">twitch.tv/your_name</div>
     </div>
   </div>
 
@@ -237,12 +248,27 @@ html,body{
     <div class="next-separator"></div>
     <div class="next-content">
       <div class="next-date">2026.05.11 (MON) 21:00</div><!-- ← ここを変えてください（日時） -->
-      <div class="next-title">次回のゲームタイトル / 配信内容</div><!-- ← ここを変えてください -->
+      <div class="next-title" data-cfg="gameTitle" data-cfg-hide>次回のゲームタイトル / 配信内容</div>
     </div>
   </div>
 </div>
 
 <script>
+// ─── 設定反映 ───
+(() => {
+  const cfg = (() => {
+    const base = window.OVERLAY_CONFIG || {};
+    const cs = getComputedStyle(document.documentElement);
+    const read = (k) => cs.getPropertyValue('--cfg-' + k).trim().replace(/^["']|["']$/g, '');
+    return new Proxy(base, { get: (t, p) => read(p) || t[p] });
+  })();
+  document.querySelectorAll('[data-cfg]').forEach(el => {
+    const v = (cfg[el.dataset.cfg] ?? '').toString().trim();
+    if (v) el.textContent = v;
+    else (el.closest('[data-cfg-hide]') || el).style.display = 'none';
+  });
+})();
+
 // ─── Particle canvas ───
 const canvas = document.getElementById('particles');
 const ctx    = canvas.getContext('2d');
